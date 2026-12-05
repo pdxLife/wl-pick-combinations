@@ -197,6 +197,7 @@ select { min-width: 96px; }
   border: 1px solid var(--line-2);
   color: var(--fg);
 }
+.pname { font-weight: 500; margin-left: 5px; max-width: 12em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pick.random { font-weight: 500; color: var(--muted); border-style: dashed; }
 .r-A.pick, .rbadge.r-A { background: var(--rA-soft); color: var(--rA); border-color: var(--rA); }
 .r-B.pick, .rbadge.r-B { background: var(--rB-soft); color: var(--rB); border-color: var(--rB); }

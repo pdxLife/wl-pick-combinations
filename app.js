@@ -31,8 +31,12 @@ function readHash() {
   const r = h.get("r") || "";
   state.regions = [...r].map((c) => (REGIONS.includes(c) ? c : ""));
   state.names = (h.get("p") || "").split("|").map((s) => s.slice(0, 40));
-  state.lostTop = Number(h.get("k")) || 5;
-  state.lostSize = Number(h.get("z")) || 3;
+  const whole = (v, fallback) => {
+    const x = Math.trunc(Number(v));
+    return x >= 1 && x <= 2 * MAX_STARTS ? x : fallback;
+  };
+  state.lostTop = whole(h.get("k"), 5);
+  state.lostSize = whole(h.get("z"), 3);
 }
 
 function writeHash() {
@@ -53,12 +57,13 @@ function fillSelect(sel, values, current, label = (v) => v) {
   sel.innerHTML = values.map((v) => `<option value="${v}"${v === current ? " selected" : ""}>${label(v)}</option>`).join("");
 }
 
-function pickChip(p) {
+function pickChip(p, withName = false) {
   const region = state.regions[p - 1] || "";
   const name = state.names[p - 1] || "";
   const cls = region ? ` r-${region}` : "";
   const title = name ? ` title="${esc(name)}"` : "";
-  return `<span class="pick${cls}"${title}>${p}</span>`;
+  const label = withName && name ? `${p}<span class="pname">${esc(name)}</span>` : `${p}`;
+  return `<span class="pick${cls}"${title}>${label}</span>`;
 }
 
 function describeTell(row) {
@@ -75,11 +80,11 @@ function describePath(path) {
       if (step.who === "you") {
         return step.pick === null
           ? `<span class="step you">You: random start</span>`
-          : `<span class="step you">You get ${pickChip(step.pick)}</span>`;
+          : `<span class="step you">You get ${pickChip(step.pick, true)}</span>`;
       }
       return step.pick === null
         ? `<span class="step them other">They pick elsewhere</span>`
-        : `<span class="step them">They take ${pickChip(step.pick)}</span>`;
+        : `<span class="step them">They take ${pickChip(step.pick, true)}</span>`;
     })
     .join("");
 }
@@ -130,7 +135,7 @@ function renderRegions() {
       const picks = [];
       state.regions.slice(0, state.listLength).forEach((c, i) => c === r && picks.push(i + 1));
       const rep = regionReport(rows, maskOf(picks));
-      return `<div class="region"><div class="region-head"><span class="rbadge r-${r}">${r}</span> ${picks.map(pickChip).join("")}</div>${regionLine(rep, "first", picks.length)}${regionLine(rep, "second", picks.length)}</div>`;
+      return `<div class="region"><div class="region-head"><span class="rbadge r-${r}">${r}</span> ${picks.map((p) => pickChip(p, true)).join("")}</div>${regionLine(rep, "first", picks.length)}${regionLine(rep, "second", picks.length)}</div>`;
     })
     .join("");
 }
@@ -144,10 +149,18 @@ function visibleRows() {
   });
 }
 
+const ROW_LIMIT = 200;
+
 function renderResults() {
-  const shown = visibleRows();
+  const matching = visibleRows();
+  const shown = state.showAll ? matching : matching.slice(0, ROW_LIMIT);
   const tells = rows.filter((r) => !r.first !== !r.second).length;
-  $("resultSummary").textContent = `${rows.length} possible results, ${tells} of which tell you who picked first.`;
+  const results = rows.length === 1 ? "1 possible result" : `${rows.length} possible results`;
+  const tellText = tells === 1 ? "1 of which tells" : `${tells} of which tell`;
+  $("resultSummary").textContent = `${results}, ${tellText} you who picked first.`;
+  const more = $("showAll");
+  more.hidden = shown.length === matching.length;
+  more.textContent = `Show all ${matching.length} results`;
   const mark = (ok) => (ok ? `<span class="yes" aria-label="possible">✓</span>` : `<span class="no" aria-label="not possible">–</span>`);
   $("results").innerHTML = shown
     .map((row) => {
@@ -175,27 +188,34 @@ function renderResults() {
 
 function renderLost() {
   const tops = [];
-  for (let k = 2; k <= state.listLength; k++) tops.push(k);
-  state.lostTop = Math.min(Math.max(state.lostTop, 2), state.listLength);
+  for (let k = 1; k <= state.listLength; k++) tops.push(k);
+  state.lostTop = Math.min(Math.max(state.lostTop, 1), state.listLength);
   const sizes = [];
   for (let m = 1; m <= state.lostTop; m++) sizes.push(m);
   state.lostSize = Math.min(Math.max(state.lostSize, 1), state.lostTop);
   fillSelect($("lostTop"), tops, state.lostTop);
   fillSelect($("lostSize"), sizes, state.lostSize);
   const lost = lostTogether(rows, state.lostTop, state.lostSize);
+  const one = state.lostSize === 1;
   if (!lost.length) {
-    $("lost").innerHTML = `<p>None: you always end up with at least one of any ${state.lostSize} of your first ${state.lostTop} picks.</p>`;
+    $("lost").innerHTML = one
+      ? `<p>None: you always get every one of your first ${state.lostTop} picks.</p>`
+      : `<p>None: you always end up with at least one of any ${state.lostSize} of your first ${state.lostTop} picks.</p>`;
     return;
   }
   const when = (l) => (l.first && l.second ? "whoever picked first" : l.first ? "only if you picked first" : "only if you picked second");
+  const intro = one
+    ? `You can lose each of these. You always get the rest of your first ${state.lostTop}.`
+    : `You can end up with none of these ${state.lostSize} together. Any other ${state.lostSize} of your first ${state.lostTop} always give you at least one.`;
   $("lost").innerHTML =
-    `<p class="small">You can end up with none of these ${state.lostSize} together. Any other ${state.lostSize} of your first ${state.lostTop} always give you at least one.</p>` +
-    `<ul class="lost-list">${lost.map((l) => `<li>${l.picks.map(pickChip).join("")} <span class="muted">${when(l)}</span></li>`).join("")}</ul>`;
+    `<p class="small">${intro}</p>` +
+    `<ul class="lost-list">${lost.map((l) => `<li>${l.picks.map((p) => pickChip(p, true)).join("")} <span class="muted">${when(l)}</span></li>`).join("")}</ul>`;
 }
 
 function recompute() {
   rows = combinations(state.starts, state.listLength);
   state.open.clear();
+  state.showAll = false;
   renderAll();
 }
 
@@ -260,6 +280,11 @@ $("rowFilter").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-filter]");
   if (!b) return;
   state.filter = b.dataset.filter;
+  state.showAll = false;
+  renderResults();
+});
+$("showAll").addEventListener("click", () => {
+  state.showAll = true;
   renderResults();
 });
 function toggleRow(tr) {

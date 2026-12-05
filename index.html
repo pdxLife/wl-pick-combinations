@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pick combinations</title>
 <meta name="description" content="Every set of picks you can end up with in a 1v1 war.app game, which results tell you who picked first, and which regions you can be shut out of.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -72,6 +73,7 @@
         <tbody id="results"></tbody>
       </table>
     </div>
+    <div class="row-actions"><button type="button" id="showAll" class="btn" hidden></button></div>
     <p class="small">Click a result to see one way it can happen.</p>
   </section>
 
