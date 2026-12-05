@@ -23,6 +23,9 @@
   <section class="card">
     <h2>Setup</h2>
     <div class="setup">
+      <label>Template
+        <select id="template"></select>
+      </label>
       <label>Game
         <select id="game"></select>
       </label>
@@ -39,24 +42,8 @@
         </select>
       </label>
     </div>
+    <p class="small" id="templateNote" hidden></p>
   </section>
-
-  <div class="grid">
-    <section class="card">
-      <h2>Your picks</h2>
-      <p class="small">Group picks into regions A to D to see if you can lose them all.</p>
-      <ol id="pickList" class="pick-list"></ol>
-      <div class="row-actions">
-        <button type="button" id="clearRegions" class="btn">Clear regions</button>
-        <button type="button" id="copyLink" class="btn">Copy link</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Regions</h2>
-      <div id="regions"></div>
-    </section>
-  </div>
 
   <section class="card">
     <div class="card-head">
@@ -84,6 +71,23 @@
     </div>
     <div id="lost"></div>
   </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Your picks</h2>
+      <p class="small">Paste a list into a pick to fill it and the ones below. Group picks into regions A to D to see if you can lose them all.</p>
+      <ol id="pickList" class="pick-list"></ol>
+      <div class="row-actions">
+        <button type="button" id="clearRegions" class="btn">Clear regions</button>
+        <button type="button" id="copyLink" class="btn">Copy link</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Regions</h2>
+      <div id="regions"></div>
+    </section>
+  </div>
 
   <section class="card how">
     <h2>How picking works</h2>

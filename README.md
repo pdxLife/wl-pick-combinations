@@ -19,6 +19,15 @@ so `picks/picks.js` walks every choice they can make; teammates count like anyon
 other players' turns is handled at once, and picks too far down the list to reach you are dropped,
 which keeps the largest settings to well under a second.
 
+Its Template menu fills in the game, starts and move order of an AWP, MTL or Clan League template.
+The settings come from [wl-stats](https://custom.wl-stats.com/templates) and are kept in
+`picks/templates.js`, since the page makes no network requests. Templates where players don't pick, or
+that have more starts than the page handles, are left out. To refresh the list:
+
+```bash
+npm run templates
+```
+
 ## Blockade calculator (`blockade/`)
 
 Sizes a blockade with a failed transfer-only, which locks armies in place, and a percentage

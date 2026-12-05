@@ -1,9 +1,12 @@
 import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport } from "./picks.js";
+import { FETCHED, TEMPLATES } from "./templates.js";
 
 const REGIONS = ["A", "B", "C", "D"];
+const TEMPLATE_LISTS = [["AWP", "AWP"], ["MTL", "MTL"], ["CL", "Clan League"]];
 const $ = (id) => document.getElementById(id);
 
 const state = {
+  template: "",
   game: "1v1",
   starts: 4,
   listLength: 8,
@@ -42,6 +45,23 @@ function setGame(id) {
   if (typeof state.filter === "number" && state.filter >= players()) state.filter = "all";
 }
 
+const templateOf = (id) => TEMPLATES.find((t) => String(t.id) === String(id));
+
+function applyTemplate(id) {
+  const t = templateOf(id);
+  state.template = t ? String(t.id) : "";
+  if (!t) return;
+  state.starts = t.starts;
+  state.moveOrder = t.moveOrder;
+  state.listLength = Infinity;
+  setGame(t.game);
+}
+
+function dropTemplateIfChanged() {
+  const t = templateOf(state.template);
+  if (t && !(t.game === state.game && t.starts === state.starts && t.moveOrder === state.moveOrder)) state.template = "";
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
@@ -64,10 +84,17 @@ function readHash() {
   };
   state.lostTop = whole(h.get("k"), 5);
   state.lostSize = whole(h.get("z"), 3);
+  const t = templateOf(h.get("t"));
+  state.template = "";
+  if (t) {
+    applyTemplate(t.id);
+    if (listLengths(state.starts, players()).includes(n)) state.listLength = n;
+  }
 }
 
 function writeHash() {
   const h = new URLSearchParams();
+  if (state.template) h.set("t", state.template);
   if (state.game !== "1v1") h.set("g", state.game);
   h.set("s", state.starts);
   h.set("n", state.listLength);
@@ -137,6 +164,19 @@ function describePath(path) {
 }
 
 function renderSetup() {
+  const groups = TEMPLATE_LISTS.map(([key, label]) => {
+    const opts = TEMPLATES.filter((t) => t.lists.includes(key))
+      .map((t) => `<option value="${t.id}">${esc(t.name)}</option>`)
+      .join("");
+    return `<optgroup label="${label}">${opts}</optgroup>`;
+  });
+  $("template").innerHTML = `<option value="">Custom</option>${groups.join("")}`;
+  $("template").value = state.template;
+  const t = templateOf(state.template);
+  $("templateNote").innerHTML = t
+    ? `${esc(t.name)}: ${t.game}, ${t.starts} starts, ${t.moveOrder} move order. <a href="https://custom.wl-stats.com/templates/${t.id}">Settings on wl-stats</a>, read ${FETCHED}.`
+    : "";
+  $("templateNote").hidden = !t;
   $("game").innerHTML = GAMES.map((g) => `<option value="${g.id}"${g.id === state.game ? " selected" : ""}>${g.label}</option>`).join("");
   fillSelect($("starts"), Array.from({ length: maxStarts(players()) }, (_, i) => i + 1), state.starts);
   fillSelect($("listLength"), listLengths(state.starts, players()), state.listLength);
@@ -293,14 +333,20 @@ function renderAfterPickChange() {
   writeHash();
 }
 
+$("template").addEventListener("change", (e) => {
+  applyTemplate(e.target.value);
+  recompute();
+});
 $("game").addEventListener("change", (e) => {
   setGame(e.target.value);
+  dropTemplateIfChanged();
   recompute();
 });
 $("starts").addEventListener("change", (e) => {
   state.starts = Number(e.target.value);
   const lengths = listLengths(state.starts, players());
   state.listLength = lengths[lengths.length - 1];
+  dropTemplateIfChanged();
   recompute();
 });
 $("listLength").addEventListener("change", (e) => {
@@ -309,6 +355,8 @@ $("listLength").addEventListener("change", (e) => {
 });
 $("moveOrder").addEventListener("change", (e) => {
   state.moveOrder = e.target.value;
+  dropTemplateIfChanged();
+  renderSetup();
   renderResults();
   writeHash();
 });
@@ -324,6 +372,29 @@ $("pickList").addEventListener("input", (e) => {
   if (i === undefined) return;
   state.names[Number(i)] = e.target.value.replace(/\|/g, "");
   renderAfterPickChange();
+});
+$("pickList").addEventListener("paste", (e) => {
+  const i = e.target.dataset.name;
+  const text = e.clipboardData?.getData("text") || "";
+  if (i === undefined || !/[\n,;\t]/.test(text.trim())) return;
+  const names = text
+    .split(/[\r\n,;\t]+/)
+    .map((s) => s.replace(/^\s*\d+\s*[.):-]\s*/, "").replace(/\|/g, "").trim().slice(0, 40))
+    .filter(Boolean);
+  if (!names.length) return;
+  e.preventDefault();
+  const start = Number(i);
+  const lengths = listLengths(state.starts, players());
+  const wanted = Math.min(start + names.length, lengths[lengths.length - 1]);
+  names.slice(0, wanted - start).forEach((name, k) => (state.names[start + k] = name));
+  if (wanted > state.listLength) {
+    state.listLength = wanted;
+    recompute();
+  } else {
+    renderPickList();
+    renderAfterPickChange();
+  }
+  document.querySelector(`#pickList input[data-name="${Math.min(start + names.length, state.listLength) - 1}"]`)?.focus();
 });
 $("clearRegions").addEventListener("click", () => {
   state.regions = [];
