@@ -16,7 +16,7 @@
 <main>
   <header class="page-head">
     <h1>Pick combinations</h1>
-    <p class="lede">For war.app games with manual distribution, 1v1, 2v2, 3v3 or free for all: every set of your picks you can end up with, which results tell you your place in the pick order, and which regions the other players can shut you out of.</p>
+    <p class="lede">Which picks you can end up with in a 1v1, team or free-for-all war.app game, and what they tell you.</p>
   </header>
 
   <section class="card">
@@ -43,7 +43,7 @@
   <div class="grid">
     <section class="card">
       <h2>Your picks</h2>
-      <p class="small">Name a pick to remember it, and put picks that belong together in a region (A to D) to see whether you can be shut out of it.</p>
+      <p class="small">Group picks into regions A to D to see if you can lose them all.</p>
       <ol id="pickList" class="pick-list"></ol>
       <div class="row-actions">
         <button type="button" id="clearRegions" class="btn">Clear regions</button>
@@ -70,7 +70,7 @@
       </table>
     </div>
     <div class="row-actions"><button type="button" id="showAll" class="btn" hidden></button></div>
-    <p class="small">Click a result to see one way it can happen.</p>
+    <p class="small">Click a result to see how it happens.</p>
   </section>
 
   <section class="card">
@@ -87,13 +87,12 @@
   <section class="card how">
     <h2>How picking works</h2>
     <ul>
-      <li>Every player ranks their picks. The players are put in a random order, and starts are handed out one at a time in that order, then in reverse, then forwards again. In 1v1 that is first, second, second, first, first, second and so on. With four players it is 1st, 2nd, 3rd, 4th, 4th, 3rd, 2nd, 1st, 1st, …</li>
-      <li>At each turn of the order a player gets the highest pick on their list that nobody has yet. If the whole list is gone, they get a random start.</li>
-      <li>The other players' lists can be anything, so every pick of theirs can land on any of your picks that is still free, or somewhere else. The results above are every combination that can come out.</li>
-      <li>In team games your teammates count like any other player here: only your own list goes in, and a pick a teammate gets before you is one you don't. In a team game war.app keeps the order fair between the teams, but the results only depend on your own place in it.</li>
-      <li>With cyclic move order the picks count as turn 0 and the order moves on by one every turn: in 1v1, if you picked first, you move first on even turns. With more players the last of the order moves to the front each turn. Team games may differ from this: in 2013 the developer called the cyclic order in team games unfair and said it would change. With random move order a fresh draw decides each turn, so picks tell you nothing about it.</li>
+      <li>Starts go out one at a time, in an order that runs forwards then backwards. In 1v1: first picker, second, second, first, first, … With four players: 1st, 2nd, 3rd, 4th, 4th, 3rd, …</li>
+      <li>Each time you get your highest free pick, or a random start once your list runs out.</li>
+      <li>Everyone else, teammates included, can take any of your picks that are still free.</li>
+      <li>Cyclic move order moves on every turn, with picks as turn 0: in 1v1 the first picker moves first on even turns. Team games may differ, since in 2013 the developer called that order unfair for teams.</li>
     </ul>
-    <p class="small">Rebuilt after Norman's WarLight pick combinations and 5siell's pick combinations notebook, which are no longer online. More on picks in the <a href="https://custom.wl-stats.com/strategy">strategy guide on custom.wl-stats.com</a>.</p>
+    <p class="small">More in the <a href="https://custom.wl-stats.com/strategy">strategy guide</a>.</p>
   </section>
 </main>
 <script type="module" src="app.js"></script>

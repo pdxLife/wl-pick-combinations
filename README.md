@@ -12,8 +12,7 @@ shows:
   shut you out;
 - which picks among your first few you can lose together.
 
-It rebuilds Norman's WarLight pick combinations and 5siell's pick combinations notebook, which
-are no longer online, and goes with the "Picks and move order" section of the
+It goes with the "Picks and move order" section of the
 [strategy guide](https://custom.wl-stats.com/strategy).
 
 ## How it works

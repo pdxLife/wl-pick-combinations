@@ -21,8 +21,12 @@ let rows = [];
 const players = () => GAMES.find((g) => g.id === state.game).players;
 const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
 
+function place(seat) {
+  return players() === 2 ? ["first", "second"][seat] : ORDINALS[seat];
+}
+
 function orList(seats, word = "or") {
-  const o = seats.map((s) => ORDINALS[s]);
+  const o = seats.map(place);
   return o.length < 2 ? o.join("") : `${o.slice(0, -1).join(", ")} ${word} ${o[o.length - 1]}`;
 }
 
@@ -100,9 +104,10 @@ function describeTell(row) {
   const seats = possibleSeats(row);
   const n = players();
   if (seats.length === n) return `<span class="muted">Could be ${n === 2 ? "either" : "any"}</span>`;
-  if (seats.length > 1) return `You picked ${orList(seats)}`;
-  const who = `You picked ${ORDINALS[seats[0]]}`;
+  if (seats.length > 1) return `Picked ${orList(seats)}`;
+  const who = `Picked ${place(seats[0])}`;
   if (state.moveOrder === "random") return who;
+  if (n === 2) return `${who}: you move first on ${seats[0] === 0 ? "even" : "odd"} turns`;
   return `${who}: you move first on turns ${moveFirstTurns(seats[0], n)} …`;
 }
 
@@ -163,22 +168,22 @@ function regionLines(rep, count) {
 
 function regionLine(rep, seats, count) {
   const r = rep[seats[0]];
-  const span = r.min === r.max ? `${r.min}` : `${r.min} to ${r.max}`;
-  const label = seats.length === rep.length ? "Whatever your place" : `Picking ${orList(seats)}`;
+  const span = r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`;
+  const label = seats.length === rep.length ? (rep.length === 2 ? "Either way" : "Any place") : `Picking ${orList(seats)}`;
   let verdict;
-  if (r.min > 0) verdict = `<span class="good">always at least ${r.min}</span>`;
+  if (r.min > 0) verdict = `<span class="good">safe</span>`;
   else if (r.max === 0) verdict = `<span class="bad">never any</span>`;
   else verdict = `<span class="bad">can be shut out</span>`;
   const how = r.min === 0 && r.max > 0 && r.shutout
     ? `<details><summary>How</summary><div class="path">${describePath(r.shutout.seats[seats[0]])}</div></details>`
     : "";
-  return `<div class="rline"><b>${label}</b> you get ${span} of ${count}: ${verdict}${how}</div>`;
+  return `<div class="rline"><b>${label}:</b> ${span} of ${count}, ${verdict}${how}</div>`;
 }
 
 function renderRegions() {
   const used = REGIONS.filter((r) => state.regions.slice(0, state.listLength).includes(r));
   if (!used.length) {
-    $("regions").innerHTML = `<p class="small">No regions yet. Mark picks with A to D on the left, for example the picks around one bonus you want to be sure of.</p>`;
+    $("regions").innerHTML = `<p class="small">None yet: mark picks A to D, such as those around one bonus.</p>`;
     return;
   }
   $("regions").innerHTML = used
@@ -206,15 +211,13 @@ function renderResults() {
   const shown = state.showAll ? matching : matching.slice(0, ROW_LIMIT);
   const n = players();
   const tells = rows.filter((r) => possibleSeats(r).length === 1).length;
-  const results = rows.length === 1 ? "1 possible result" : `${rows.length} possible results`;
-  const tellText = tells === 1 ? "1 of which tells" : `${tells} of which tell`;
-  $("resultSummary").textContent = `${results}, ${tellText} you ${n === 2 ? "who picked first" : "your place in the pick order"}.`;
+  $("resultSummary").textContent = `${rows.length} results, ${tells} showing ${n === 2 ? "who picked first" : "your place in the pick order"}.`;
   const seatHead = ORDINALS.slice(0, n).map((o) => `<th class="mark" title="Possible if you picked ${o}">${n === 2 ? `Picked ${o}` : o}</th>`).join("");
   $("resultHead").innerHTML = `<tr><th>You end with</th>${seatHead}<th>What it tells you</th></tr>`;
   $("rowFilter").innerHTML = [
     ["all", "All"],
     ["tells", n === 2 ? "Tells who picked first" : "Tells your place"],
-    ...ORDINALS.slice(0, n).map((o, i) => [i, `Possible picking ${o}`]),
+    ...ORDINALS.slice(0, n).map((o, i) => [i, `Possible picking ${place(i)}`]),
   ].map(([f, label]) => `<button type="button" data-filter="${f}">${label}</button>`).join("");
   const more = $("showAll");
   more.hidden = shown.length === matching.length;
@@ -229,7 +232,7 @@ function renderResults() {
       let html = `<tr class="result${open ? " open" : ""}" data-key="${key}" tabindex="0"><td class="picks">${picks}<div class="tell-sm">${describeTell(row)}</div></td>${marks}<td class="tell">${describeTell(row)}</td></tr>`;
       if (open) {
         const ways = possibleSeats(row)
-          .map((s) => `<div class="way"><b>Picking ${ORDINALS[s]}</b><div class="path">${describePath(row.seats[s])}</div></div>`)
+          .map((s) => `<div class="way"><b>Picking ${place(s)}</b><div class="path">${describePath(row.seats[s])}</div></div>`)
           .join("");
         html += `<tr class="detail"><td colspan="${n + 2}"><div class="ways">${ways}</div></td></tr>`;
       }
@@ -254,22 +257,16 @@ function renderLost() {
   fillSelect($("lostTop"), tops, state.lostTop);
   fillSelect($("lostSize"), sizes, state.lostSize);
   const lost = lostTogether(rows, state.lostTop, state.lostSize);
-  const one = state.lostSize === 1;
   if (!lost.length) {
-    $("lost").innerHTML = one
-      ? `<p>None: you always get every one of your first ${state.lostTop} picks.</p>`
-      : `<p>None: you always end up with at least one of any ${state.lostSize} of your first ${state.lostTop} picks.</p>`;
+    $("lost").innerHTML = `<p>None: you always keep at least one.</p>`;
     return;
   }
   const when = (l) => {
     const seats = l.seats.flatMap((p, i) => (p ? [i] : []));
-    return seats.length === l.seats.length ? "whatever your place in the pick order" : `only if you picked ${orList(seats)}`;
+    if (seats.length === l.seats.length) return l.seats.length === 2 ? "either way" : "any place";
+    return `only picking ${orList(seats)}`;
   };
-  const intro = one
-    ? `You can lose each of these. You always get the rest of your first ${state.lostTop}.`
-    : `You can end up with none of these ${state.lostSize} together. Any other ${state.lostSize} of your first ${state.lostTop} always give you at least one.`;
   $("lost").innerHTML =
-    `<p class="small">${intro}</p>` +
     `<ul class="lost-list">${lost.map((l) => `<li>${l.picks.map((p) => pickChip(p, true)).join("")} <span class="muted">${when(l)}</span></li>`).join("")}</ul>`;
 }
 
