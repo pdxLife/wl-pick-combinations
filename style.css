@@ -253,6 +253,15 @@ select { min-width: 96px; }
 }
 .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
+.got-result { margin-top: 12px; }
+.got-result:empty { display: none; }
+.got-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.got-line .tell-got { font-weight: 600; color: var(--fg); }
+.got-result details { margin-top: 8px; }
+.got-result summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+.got-result .ways { position: static; }
+tr.result.mine td { background: var(--accent-soft); }
+
 .table-wrap { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
 table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th {

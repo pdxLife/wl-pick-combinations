@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport, slotOrder } from "../picks/picks.js";
+import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport, resultFor, slotOrder } from "../picks/picks.js";
 
 const key = (picks) => picks.join("-");
 const onlySeat = (r, seat) => r.seats.every((p, i) => !p === (i !== seat));
@@ -111,4 +111,14 @@ test("every format at its largest setting finishes quickly", () => {
     const ms = performance.now() - t;
     assert.ok(ms < 3000, `${players} players took ${Math.round(ms)} ms`);
   }
+});
+
+test("finds the result for the picks you got", () => {
+  const rows = combinations(4, 8);
+  assert.ok(resultFor(rows, [1, 2, 3, 4], 4).seats.every(Boolean));
+  const second = resultFor(rows, [2, 3, 4, 5], 4);
+  assert.ok(onlySeat(second, 1));
+  assert.equal(resultFor(rows, [1, 2], 4), undefined);
+  const short = combinations(2, 3);
+  assert.equal(resultFor(short, [1], 2).randoms, 1);
 });

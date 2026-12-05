@@ -56,6 +56,16 @@
 
   <section class="card">
     <div class="card-head">
+      <h2>What you got</h2>
+      <button type="button" id="clearGot" class="btn" hidden>Clear</button>
+    </div>
+    <p class="small">Once starts are handed out, tick the picks you started with. Starts that weren't on your list count as random.</p>
+    <div id="gotPicks" class="chips" role="group" aria-label="Picks you started with"></div>
+    <div id="gotResult" class="got-result" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
       <h2>Every result</h2>
       <div class="chips" id="rowFilter" role="radiogroup" aria-label="Show"></div>
     </div>

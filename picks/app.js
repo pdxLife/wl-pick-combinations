@@ -1,4 +1,4 @@
-import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport } from "./picks.js";
+import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport, resultFor } from "./picks.js";
 import { readSettings } from "./settings.js";
 import { FETCHED, TEMPLATES } from "./templates.js";
 
@@ -14,6 +14,7 @@ const state = {
   moveOrder: "cyclic",
   names: [],
   regions: [],
+  got: [],
   filter: "all",
   lostTop: 5,
   lostSize: 3,
@@ -79,6 +80,7 @@ function readHash() {
   const r = h.get("r") || "";
   state.regions = [...r].map((c) => (REGIONS.includes(c) ? c : ""));
   state.names = (h.get("p") || "").split("|").map((s) => s.slice(0, 40));
+  state.got = [...new Set((h.get("got") || "").split(/\D+/).map(Number))].filter((x) => x >= 1 && x <= 16).sort((a, b) => a - b);
   const whole = (v, fallback) => {
     const x = Math.trunc(Number(v));
     return x >= 1 && x <= 16 ? x : fallback;
@@ -104,6 +106,7 @@ function writeHash() {
   if (r) h.set("r", r);
   const p = state.names.slice(0, state.listLength).join("|").replace(/\|+$/, "");
   if (p) h.set("p", p);
+  if (gotPicks().length) h.set("got", gotPicks().join("-"));
   if (state.lostTop !== 5) h.set("k", state.lostTop);
   if (state.lostSize !== 3) h.set("z", state.lostSize);
   history.replaceState(null, "", "#" + h.toString());
@@ -162,6 +165,49 @@ function describePath(path) {
       return taken.join("") + elsewhere;
     })
     .join("");
+}
+
+const gotPicks = () => state.got.filter((p) => p <= state.listLength);
+
+function myRow() {
+  const got = gotPicks();
+  return got.length && got.length <= state.starts ? resultFor(rows, got, state.starts) : undefined;
+}
+
+function waysHtml(row) {
+  return possibleSeats(row)
+    .map((s) => `<div class="way"><b>Picking ${place(s)}</b><div class="path">${describePath(row.seats[s])}</div></div>`)
+    .join("");
+}
+
+function renderGot() {
+  const got = gotPicks();
+  $("gotPicks").innerHTML = Array.from({ length: state.listLength }, (_, i) => {
+    const p = i + 1;
+    const on = got.includes(p);
+    const name = state.names[i] || "";
+    return `<button type="button" data-got="${p}" aria-pressed="${on}"${on ? ` class="on"` : ""}${name ? ` title="${esc(name)}"` : ""}>${p}${name ? `<span class="pname">${esc(name)}</span>` : ""}</button>`;
+  }).join("");
+  $("clearGot").hidden = !got.length;
+  const out = $("gotResult");
+  if (!got.length) {
+    out.innerHTML = "";
+    return;
+  }
+  if (got.length > state.starts) {
+    out.innerHTML = `<p><span class="bad">That's ${got.length} picks, but everyone starts with ${state.starts}.</span></p>`;
+    return;
+  }
+  const randoms = state.starts - got.length;
+  const chips = randoms ? `<span class="pick random">+${randoms} random</span>` : "";
+  const row = myRow();
+  if (!row) {
+    out.innerHTML = `<div class="got-line">${chips}<span class="bad">Can't happen with these settings.</span></div>`
+      + `<p class="small">Check the game, the starts and the order of your list${randoms ? `, and that you got ${randoms} random ${randoms === 1 ? "start" : "starts"}: that only happens once every pick on your list is gone` : ""}.</p>`;
+    return;
+  }
+  out.innerHTML = `<div class="got-line">${chips}<span class="tell-got">${describeTell(row)}</span></div>`
+    + `<details><summary>How it happens</summary><div class="ways">${waysHtml(row)}</div></details>`;
 }
 
 function renderSetup() {
@@ -256,19 +302,18 @@ function renderResults() {
   const more = $("showAll");
   more.hidden = shown.length === matching.length;
   more.textContent = `Show all ${matching.length} results`;
+  const mineRow = myRow();
   const mark = (ok) => (ok ? `<span class="yes" aria-label="possible">✓</span>` : `<span class="no" aria-label="not possible">–</span>`);
   $("results").innerHTML = shown
     .map((row) => {
       const key = `${row.got}|${row.randoms}`;
-      const picks = row.picks.map(pickChip).join("") + (row.randoms ? `<span class="pick random">+${row.randoms} random</span>` : "");
+      const picks = row.picks.map((p) => pickChip(p, true)).join("") + (row.randoms ? `<span class="pick random">+${row.randoms} random</span>` : "");
       const open = state.open.has(key);
+      const mine = row === mineRow ? " mine" : "";
       const marks = row.seats.map((p) => `<td class="mark">${mark(p)}</td>`).join("");
-      let html = `<tr class="result${open ? " open" : ""}" data-key="${key}" tabindex="0"><td class="picks">${picks}<div class="tell-sm">${describeTell(row)}</div></td>${marks}<td class="tell">${describeTell(row)}</td></tr>`;
+      let html = `<tr class="result${open ? " open" : ""}${mine}" data-key="${key}" tabindex="0"><td class="picks">${picks}<div class="tell-sm">${describeTell(row)}</div></td>${marks}<td class="tell">${describeTell(row)}</td></tr>`;
       if (open) {
-        const ways = possibleSeats(row)
-          .map((s) => `<div class="way"><b>Picking ${place(s)}</b><div class="path">${describePath(row.seats[s])}</div></div>`)
-          .join("");
-        html += `<tr class="detail"><td colspan="${n + 2}"><div class="ways">${ways}</div></td></tr>`;
+        html += `<tr class="detail"><td colspan="${n + 2}"><div class="ways">${waysHtml(row)}</div></td></tr>`;
       }
       return html;
     })
@@ -313,6 +358,7 @@ function recompute() {
 
 function renderAll() {
   renderSetup();
+  renderGot();
   renderPickList();
   renderRegions();
   renderResults();
@@ -321,6 +367,7 @@ function renderAll() {
 }
 
 function renderAfterPickChange() {
+  renderGot();
   renderRegions();
   renderResults();
   renderLost();
@@ -532,6 +579,23 @@ $("pickList").addEventListener("paste", (e) => {
     renderAfterPickChange();
   }
   document.querySelector(`#pickList input[data-name="${Math.min(start + names.length, state.listLength) - 1}"]`)?.focus();
+});
+$("gotPicks").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-got]");
+  if (!b) return;
+  const p = Number(b.dataset.got);
+  const got = gotPicks();
+  state.got = (got.includes(p) ? got.filter((x) => x !== p) : [...got, p]).sort((a, b) => a - b);
+  renderGot();
+  renderResults();
+  writeHash();
+  $("gotPicks").querySelector(`button[data-got="${p}"]`)?.focus();
+});
+$("clearGot").addEventListener("click", () => {
+  state.got = [];
+  renderGot();
+  renderResults();
+  writeHash();
 });
 $("clearRegions").addEventListener("click", () => {
   state.regions = [];
