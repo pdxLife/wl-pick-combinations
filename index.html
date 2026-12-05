@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Pick combinations</title>
-<meta name="description" content="Every set of picks you can end up with in a 1v1 war.app game, which results tell you who picked first, and which regions you can be shut out of.">
+<meta name="description" content="Every set of picks you can end up with in a 1v1, team or free-for-all war.app game, which results tell you your place in the pick order, and which regions you can be shut out of.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -16,12 +16,15 @@
 <main>
   <header class="page-head">
     <h1>Pick combinations</h1>
-    <p class="lede">Which picks you can end up with in a 1v1 war.app game, and what they tell you.</p>
+    <p class="lede">Which picks you can end up with in a 1v1, team or free-for-all war.app game, and what they tell you.</p>
   </header>
 
   <section class="card">
     <h2>Setup</h2>
     <div class="setup">
+      <label>Game
+        <select id="game"></select>
+      </label>
       <label>Starts per player
         <select id="starts"></select>
       </label>
@@ -57,19 +60,12 @@
   <section class="card">
     <div class="card-head">
       <h2>Every result</h2>
-      <div class="chips" id="rowFilter" role="radiogroup" aria-label="Show">
-        <button type="button" data-filter="all" class="chip on">All</button>
-        <button type="button" data-filter="tells">Tells who picked first</button>
-        <button type="button" data-filter="first">Possible picking first</button>
-        <button type="button" data-filter="second">Possible picking second</button>
-      </div>
+      <div class="chips" id="rowFilter" role="radiogroup" aria-label="Show"></div>
     </div>
     <p class="small" id="resultSummary"></p>
     <div class="table-wrap">
       <table class="results">
-        <thead>
-          <tr><th>You end with</th><th title="Possible if you picked first">Picked 1st</th><th title="Possible if you picked second">Picked 2nd</th><th>What it tells you</th></tr>
-        </thead>
+        <thead id="resultHead"></thead>
         <tbody id="results"></tbody>
       </table>
     </div>
@@ -91,9 +87,10 @@
   <section class="card how">
     <h2>How picking works</h2>
     <ul>
-      <li>Starts go out one at a time: first picker, second, second, first, first, second, and so on.</li>
+      <li>Starts go out one at a time, in an order that runs forwards then backwards. In 1v1: first picker, second, second, first, first, … With four players: 1st, 2nd, 3rd, 4th, 4th, 3rd, …</li>
       <li>Each time you get your highest free pick, or a random start once your list runs out.</li>
-      <li>Cyclic move order flips every turn, with picks as turn 0: the first picker moves first on even turns.</li>
+      <li>Everyone else, teammates included, can take any of your picks that are still free.</li>
+      <li>Cyclic move order moves on every turn, with picks as turn 0: in 1v1 the first picker moves first on even turns. Team games may differ, since in 2013 the developer called that order unfair for teams.</li>
     </ul>
     <p class="small">More in the <a href="https://custom.wl-stats.com/strategy">strategy guide</a>.</p>
   </section>
