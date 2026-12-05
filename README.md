@@ -1,12 +1,13 @@
 # Pick combinations
 
-A small static site for 1v1 war.app games with manual distribution. Set the starts per player and
-the length of your pick list, and it shows:
+A small static site for war.app games with manual distribution: 1v1, 2v2, 3v3 and free for all
+with 3 to 6 players. Set the game, the starts per player and the length of your pick list, and it
+shows:
 
-- every set of your picks you can end up with, and whether it can happen when you picked first,
-  second or either, with one way each result can come about;
-- which results tell you who picked first, and so (with cyclic move order) who moves first on
-  which turns;
+- every set of your picks you can end up with, and from which places in the pick order it can
+  happen, with one way each result can come about;
+- which results tell you your place in the pick order, and so (with cyclic move order) when you
+  move first;
 - for picks you group into regions, how many of them you always get and whether your opponent can
   shut you out;
 - which picks among your first few you can lose together.
@@ -17,11 +18,16 @@ are no longer online, and goes with the "Picks and move order" section of the
 
 ## How it works
 
-Starts are handed out in the order first, second, second, first, first, second, ... and at each
-turn a player gets the highest pick on their list that is still free (a random start once the list
-is used up). The opponent's list can be anything, so `picks.js` walks every choice the opponent
-can make at each of their turns: one of your still-free picks, or somewhere else. That is small
-enough to enumerate in the browser up to 8 starts with a list of 16.
+The players are put in an order and starts are handed out one at a time, forwards then backwards:
+first, second, second, first, ... in 1v1, and 1st, 2nd, 3rd, 4th, 4th, 3rd, ... with four players.
+At each turn a player gets the highest pick on their list that is still free (a random start once
+the list is used up). Every other player's list can be anything, so `picks.js` walks every choice
+they can make: one of your still-free picks, or somewhere else. Teammates count like any other
+player, so a 2v2 is the same calculation as a 4-player free for all.
+
+Each run of other players' turns is handled at once, and picks too far down your list to reach you
+any more are dropped, which keeps the largest settings (8 starts in 1v1 and 2v2, 5 in 3v3, lists of
+up to 16) to well under a second in the browser.
 
 The tests in `test/` check it against the statements in the strategy guide.
 
