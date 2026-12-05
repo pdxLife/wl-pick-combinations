@@ -384,6 +384,15 @@ input[type="number"] {
 .note { font-size: 14px; margin: 10px 0 0; }
 tr.expected td { background: var(--accent-soft); }
 td.num, th.num { text-align: right; }
+.paste-settings { margin-top: 12px; }
+.paste-settings summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 500; }
+.paste-settings[open] summary { margin-bottom: 8px; }
+.paste-settings label { display: block; margin-bottom: 6px; }
+.paste-settings textarea {
+  display: block; width: 100%; box-sizing: border-box; resize: vertical;
+  font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--fg);
+  background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--radius-sm); padding: 8px 10px;
+}
 details.settings summary { cursor: pointer; font-weight: 600; font-size: 16px; }
 details.settings[open] summary { margin-bottom: 12px; }
 .tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
