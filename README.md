@@ -31,6 +31,8 @@ Settings window, the settings table on wl-stats, `Label: value` lines such as `T
 or `Move order: Cycle`, the settings JSON from the war.app API, or a template link. A game's
 Settings window doesn't say how many players there are, so the game is then picked by hand. `picks/settings.js` reads it. It warns when starts are
 handed out automatically, or when the size or number of starts is more than the page handles.
+A link can carry such text as `settings=` after `#`, with the picks as `p=` and the game as `g=`: the page reads it
+as if pasted, then drops it from the address.
 
 To refresh the template list:
 
