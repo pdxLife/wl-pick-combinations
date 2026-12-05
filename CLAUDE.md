@@ -7,3 +7,5 @@
   its branch on GitHub and locally without asking, and remove any leftover worktree records for it.
   Before deleting a branch whose commits aren't in `main`, check that its content already is (for
   example, it was squash-merged); otherwise ask first.
+- **Stop previews after a merge.** Once a pull request is merged, stop any preview servers started
+  to check it.
