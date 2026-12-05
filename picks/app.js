@@ -1,4 +1,5 @@
 import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport } from "./picks.js";
+import { readSettings } from "./settings.js";
 import { FETCHED, TEMPLATES } from "./templates.js";
 
 const REGIONS = ["A", "B", "C", "D"];
@@ -373,6 +374,68 @@ function chooseTemplate(i) {
   $("templateSearch").value = t ? t.name : "";
   recompute();
 }
+
+const gameName = (id) => (id.startsWith("ffa") ? `free for all with ${GAMES.find((g) => g.id === id).players} players` : id);
+
+function applyPastedSettings(text) {
+  const note = $("settingsNote");
+  if (!text.trim()) {
+    note.textContent = "";
+    return;
+  }
+  const r = readSettings(text, TEMPLATES);
+  if (r.distribution === "automatic") {
+    note.innerHTML = `<span class="bad">Starts in this game are handed out automatically, so nobody picks.</span> Nothing changed.`;
+    return;
+  }
+  const game = r.game ?? r.template?.game;
+  const starts = r.starts ?? r.template?.starts;
+  const moveOrder = r.moveOrder ?? r.template?.moveOrder;
+  if (!game && !starts && !moveOrder) {
+    note.innerHTML = r.size
+      ? `<span class="bad">This page handles 1v1, 2v2, 3v3 and free for all with 3 to 6 players, not ${esc(r.size)}.</span> Nothing changed.`
+      : `Found no size, starts or move order in this text.`;
+    return;
+  }
+  const read = [];
+  const problems = [];
+  const kept = [];
+  if (r.template) applyTemplate(r.template.id);
+  else state.template = "";
+  if (game) {
+    setGame(game);
+    read.push(gameName(game));
+  } else {
+    if (r.size) problems.push(`this page doesn't handle ${esc(r.size)}`);
+    setGame(state.game);
+  }
+  if (starts && starts <= maxStarts(players())) {
+    state.starts = starts;
+    read.push(`${starts} starts`);
+  } else {
+    if (starts) problems.push(`${starts} starts each is more than this page handles with ${players()} players, at most ${maxStarts(players())}`);
+    kept.push(`${state.starts} starts`);
+  }
+  if (moveOrder) {
+    state.moveOrder = moveOrder;
+    read.push(`${moveOrder} move order`);
+  } else {
+    kept.push(`${state.moveOrder} move order`);
+  }
+  state.listLength = Infinity;
+  setGame(state.game);
+  dropTemplateIfChanged();
+  recompute();
+  const t = templateOf(state.template);
+  let html = read.length ? `Read ${read.join(", ")}${t ? ` (${esc(t.name)})` : ""}.` : "";
+  if (kept.length) html += ` Kept ${kept.join(", ")} as before.`;
+  if (!game && !r.size) html += ` It doesn't say how many players or teams there are, so set the game above: it is ${gameName(state.game)}.`;
+  if (r.distribution !== "manual" && !t) html += ` It doesn't say that players pick, so check that they do.`;
+  if (problems.length) html = `<span class="bad">${problems.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}.</span> ${html}`;
+  note.innerHTML = html;
+}
+
+$("settingsText").addEventListener("input", (e) => applyPastedSettings(e.target.value));
 
 $("templateSearch").placeholder = `Custom: search ${TEMPLATES.length} templates`;
 $("templateSearch").addEventListener("focus", (e) => {
