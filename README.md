@@ -40,21 +40,26 @@ from the address.
 ### Links from the userscript
 
 The [Tidy up your Dashboard](https://github.com/pdxLife/warlight-muli-script) userscript adds a
-Pick combinations button to war.app games in picking. It opens this page with what it reads from
-the game, so these must keep working:
+Pick combinations button to war.app games in picking, and from turn 1 on to games with manual
+distribution. It opens this page with what it reads from the game, so these must keep working:
 
 - The address `/wl-tools/picks/`. If the page moves, keep a redirect or update `PICK_TOOL_URL` in
   the userscript.
 - `g`: the game, one of the `GAMES` ids in `picks/picks.js` (`1v1`, `2v2`, `3v3`, `ffa3` to `ffa6`).
 - `s`: starts per player.
-- `p`: the player's picks in order, separated by `|` (the userscript strips `|` from names).
+- `p`: the player's picks in order, separated by `|` (the userscript strips `|` from names). After
+  distribution, the pick list as the player committed it.
+- `got`: only after distribution, the positions in `p` (1 to 16) of the picks the player started
+  with, sorted and joined with `-`, for example `got=1-3-4-7`. Starts that weren't on the list are
+  left out, so the page counts them as random.
 - `settings`: war.app's Settings window as `Label:` and value lines, only `Template Used`, `Teams`,
   `Automatic or Manual distribution`, `Territory limit per player` and `Move order`, for example
   `Territory limit per player:\n6\nMove order:\nCycle`. These are war.app's own labels, so
   `picks/settings.js` has to keep reading them.
 
 Any of them can be missing: no `settings` until the player has opened the game's Settings window,
-no `p` before the first pick. The userscript never sends `n`, `m`, `t`, `r`, `k`, `z` or `got`.
+no `p` before the first pick, no `got` while picking or when none of the player's picks came
+through. The userscript never sends `n`, `m`, `t`, `r`, `k` or `z`.
 
 To refresh the template list:
 
