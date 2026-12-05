@@ -289,8 +289,73 @@ tr.detail td { background: var(--surface-2); }
   .rchip { width: 34px; height: 34px; }
   .rchips { gap: 3px; }
   td, th { padding-left: 6px; padding-right: 6px; }
-  td.tell, th:last-child { display: none; }
+  .results td.tell, .results th:last-child { display: none; }
   .tell-sm { display: block; white-space: normal; font-size: 13px; margin-top: 4px; color: var(--fg-2); }
   .setup label { flex: 1 1 140px; }
   .setup select { width: 100%; }
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  flex-wrap: wrap;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 16px 0;
+  font-size: 14px;
+}
+.site-nav a { color: var(--fg-2); text-decoration: none; padding: 6px 0; }
+.site-nav a:hover { color: var(--accent); }
+.site-nav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.site-nav .home { font-weight: 700; color: var(--fg); margin-right: auto; }
+
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px 12px; align-items: end; }
+.fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+.fields label.check { flex-direction: row; align-items: center; gap: 8px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--fg-2); }
+input[type="number"] {
+  font: inherit;
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--radius-sm);
+  min-height: 36px;
+  padding: 4px 10px;
+  width: 100%;
+}
+.orders { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.orders li { display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 2.4; }
+.orders .step-no { flex: none; margin-top: 7px; line-height: 1; }
+.orders .step-no {
+  width: 26px; height: 26px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px;
+}
+.orders input[type="number"] { width: 76px; font-weight: 700; display: inline-block; vertical-align: middle; line-height: normal; }
+.note { font-size: 14px; margin: 10px 0 0; }
+tr.expected td { background: var(--accent-soft); }
+td.num, th.num { text-align: right; }
+details.settings summary { cursor: pointer; font-weight: 600; font-size: 16px; }
+details.settings[open] summary { margin-bottom: 12px; }
+.tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.tool-list a { font-weight: 600; font-size: 16px; }
+.tool-list p { margin: 2px 0 0; color: var(--fg-2); font-size: 14px; }
+
+@media (max-width: 720px) {
+  input[type="number"] { min-height: 40px; }
+}
+
+td.num { white-space: nowrap; }
+
+@media (max-width: 400px) {
+  th, td { padding-left: 4px; padding-right: 4px; }
 }

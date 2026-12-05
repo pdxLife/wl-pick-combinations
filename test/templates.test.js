@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { GAMES, maxStarts } from "../picks.js";
-import { TEMPLATES } from "../templates.js";
+import { GAMES, maxStarts } from "../picks/picks.js";
+import { TEMPLATES } from "../picks/templates.js";
 import { decode, parseTemplateList, parseTemplateSettings, toTemplate } from "../scripts/wlstats.js";
 
 const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8");

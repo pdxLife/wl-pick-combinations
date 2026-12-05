@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport, slotOrder } from "../picks.js";
+import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport, slotOrder } from "../picks/picks.js";
 
 const key = (picks) => picks.join("-");
 const onlySeat = (r, seat) => r.seats.every((p, i) => !p === (i !== seat));
