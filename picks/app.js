@@ -2,7 +2,7 @@ import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regi
 import { FETCHED, TEMPLATES } from "./templates.js";
 
 const REGIONS = ["A", "B", "C", "D"];
-const TEMPLATE_LISTS = [["AWP", "AWP"], ["MTL", "MTL"], ["CL", "Clan League"]];
+const LIST_NAMES = { AWP: "AWP", MTL: "MTL", CL: "Clan League" };
 const $ = (id) => document.getElementById(id);
 
 const state = {
@@ -164,15 +164,8 @@ function describePath(path) {
 }
 
 function renderSetup() {
-  const groups = TEMPLATE_LISTS.map(([key, label]) => {
-    const opts = TEMPLATES.filter((t) => t.lists.includes(key))
-      .map((t) => `<option value="${t.id}">${esc(t.name)}</option>`)
-      .join("");
-    return `<optgroup label="${label}">${opts}</optgroup>`;
-  });
-  $("template").innerHTML = `<option value="">Custom</option>${groups.join("")}`;
-  $("template").value = state.template;
   const t = templateOf(state.template);
+  if (document.activeElement !== $("templateSearch")) $("templateSearch").value = t ? t.name : "";
   $("templateNote").innerHTML = t
     ? `${esc(t.name)}: ${t.game}, ${t.starts} starts, ${t.moveOrder} move order. <a href="https://custom.wl-stats.com/templates/${t.id}">Settings on wl-stats</a>, read ${FETCHED}.`
     : "";
@@ -333,9 +326,90 @@ function renderAfterPickChange() {
   writeHash();
 }
 
-$("template").addEventListener("change", (e) => {
-  applyTemplate(e.target.value);
+const fold = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+const templateDetails = (t) => `${t.lists.map((l) => LIST_NAMES[l]).join(" · ")} · ${t.starts} starts · ${t.moveOrder}`;
+const searchText = TEMPLATES.map((t) => fold(`${t.name} ${templateDetails(t)} ${t.lists.join(" ")}`));
+const combo = { matches: [], active: -1 };
+
+function openTemplates(query) {
+  const terms = fold(query).split(/\s+/).filter(Boolean);
+  combo.matches = [null, ...TEMPLATES.filter((_, i) => terms.every((w) => searchText[i].includes(w)))];
+  combo.active = terms.length && combo.matches.length > 1 ? 1 : -1;
+  renderTemplates();
+}
+
+function renderTemplates() {
+  const list = $("templateResults");
+  const items = combo.matches.map((t, i) => {
+    const on = i === combo.active;
+    const label = t
+      ? `<span>${esc(t.name)}</span><span class="combo-sub">${templateDetails(t)}</span>`
+      : `<span>Custom</span><span class="combo-sub">Keep the settings below as they are</span>`;
+    return `<li id="tpl-${i}" role="option" data-i="${i}" aria-selected="${on}"${on ? ` class="on"` : ""}>${label}</li>`;
+  });
+  if (combo.matches.length === 1) items.push(`<li class="combo-empty" role="presentation">No templates match</li>`);
+  list.innerHTML = items.join("");
+  list.hidden = false;
+  $("templateSearch").setAttribute("aria-expanded", "true");
+  if (combo.active >= 0) {
+    $("templateSearch").setAttribute("aria-activedescendant", `tpl-${combo.active}`);
+    $(`tpl-${combo.active}`).scrollIntoView({ block: "nearest" });
+  } else {
+    $("templateSearch").removeAttribute("aria-activedescendant");
+  }
+}
+
+function closeTemplates() {
+  $("templateResults").hidden = true;
+  $("templateSearch").setAttribute("aria-expanded", "false");
+  $("templateSearch").removeAttribute("aria-activedescendant");
+  combo.active = -1;
+}
+
+function chooseTemplate(i) {
+  const t = combo.matches[i];
+  closeTemplates();
+  applyTemplate(t ? t.id : "");
+  $("templateSearch").value = t ? t.name : "";
   recompute();
+}
+
+$("templateSearch").placeholder = `Custom: search ${TEMPLATES.length} templates`;
+$("templateSearch").addEventListener("focus", (e) => {
+  e.target.select();
+  openTemplates("");
+});
+$("templateSearch").addEventListener("input", (e) => openTemplates(e.target.value));
+$("templateSearch").addEventListener("blur", () => {
+  closeTemplates();
+  const t = templateOf(state.template);
+  $("templateSearch").value = t ? t.name : "";
+});
+$("templateSearch").addEventListener("keydown", (e) => {
+  const n = combo.matches.length;
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if ($("templateResults").hidden) openTemplates("");
+    else {
+      const step = e.key === "ArrowDown" ? 1 : -1;
+      combo.active = combo.active < 0 ? (step > 0 ? 0 : n - 1) : (combo.active + step + n) % n;
+      renderTemplates();
+    }
+  } else if (e.key === "Enter" && !$("templateResults").hidden && combo.active >= 0) {
+    e.preventDefault();
+    chooseTemplate(combo.active);
+  } else if (e.key === "Escape" && !$("templateResults").hidden) {
+    e.preventDefault();
+    closeTemplates();
+    const t = templateOf(state.template);
+    e.target.value = t ? t.name : "";
+    e.target.select();
+  }
+});
+$("templateResults").addEventListener("mousedown", (e) => e.preventDefault());
+$("templateResults").addEventListener("click", (e) => {
+  const li = e.target.closest("li[data-i]");
+  if (li) chooseTemplate(Number(li.dataset.i));
 });
 $("game").addEventListener("change", (e) => {
   setGame(e.target.value);
