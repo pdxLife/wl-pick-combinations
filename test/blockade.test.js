@@ -106,3 +106,9 @@ test("big stacks with full luck stay finite", () => {
   const total = [...dist.values()].reduce((s, p) => s + p, 0);
   assert.ok(Math.abs(total - 1) < 1e-9);
 });
+
+test("with no attack expected, only the unattacked size counts", () => {
+  const r = solve(12, 0, 4, 8);
+  assert.equal(r.miss, 0);
+  assert.equal(r.calm, 4);
+});

@@ -96,13 +96,14 @@ function mostLikely(outcomes) {
 export function solve(stack, attackers, wantUnattacked, wantAttacked, settings = DEFAULTS) {
   const guard = settings.guard ? 1 : 0;
   const calmBattle = battle(stack, 0, settings);
-  const hitBattle = battle(stack, attackers, settings);
+  const hitLikely = [mostLikely(battle(stack, attackers, settings))];
   let best = null;
   for (let marked = 0; marked <= Math.max(0, stack - guard); marked++) {
     for (let percent = 0; percent <= 100; percent++) {
       const calm = applyOrders(calmBattle, stack, marked, percent, settings)[0].stay;
-      const hit = mostLikely(applyOrders(hitBattle, stack, marked, percent, settings));
-      const miss = Math.abs(calm - wantUnattacked) + (hit.lost ? 1e6 : Math.abs(hit.stay - wantAttacked));
+      const hit = applyOrders(hitLikely, stack, marked, percent, settings)[0];
+      const hitMiss = !attackers ? 0 : hit.lost ? 1e6 : Math.abs(hit.stay - wantAttacked);
+      const miss = Math.abs(calm - wantUnattacked) + hitMiss;
       if (!best || miss < best.miss) best = { marked, percent, miss, calm, hit: hit.lost ? null : hit.stay };
       if (miss === 0) return best;
     }

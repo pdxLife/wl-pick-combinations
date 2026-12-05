@@ -124,6 +124,11 @@ function renderTable() {
     : "Attack sizes up to half again your guess. Your guess is highlighted.";
 }
 
+function showSteps() {
+  $("markedSkip").hidden = state.marked !== 0;
+  $("wantHit").disabled = !state.attack;
+}
+
 function update() {
   let result = null;
   if (!state.manual) {
@@ -133,6 +138,7 @@ function update() {
     $("marked").value = state.marked;
     $("percent").value = state.percent;
   }
+  showSteps();
   renderSolve(result);
   renderTable();
   writeHash();

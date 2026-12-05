@@ -34,7 +34,7 @@
     <section class="card">
       <h2>Your orders</h2>
       <ol class="orders">
-        <li><span class="step-no">1</span><span>Transfer-only <input type="number" id="marked" min="0" inputmode="numeric" aria-label="Armies in the transfer-only"> into an enemy territory, first.</span></li>
+        <li id="markedStep"><span class="step-no">1</span><span>Transfer-only <input type="number" id="marked" min="0" inputmode="numeric" aria-label="Armies in the transfer-only"> into an enemy territory, first.<span class="muted" id="markedSkip"> Not needed at 0.</span></span></li>
         <li><span class="step-no">2</span><span>Transfer <input type="number" id="percent" min="0" max="100" inputmode="numeric" aria-label="Percentage to transfer back">% back, as your last order.</span></li>
         <li><span class="step-no">3</span><span>Play the blockade card on the territory.</span></li>
       </ol>
