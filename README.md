@@ -31,6 +31,27 @@ Settings window, the settings table on wl-stats, `Label: value` lines such as `T
 or `Move order: Cycle`, the settings JSON from the war.app API, or a template link. A game's
 Settings window doesn't say how many players there are, so the game is then picked by hand. `picks/settings.js` reads it. It warns when starts are
 handed out automatically, or when the size or number of starts is more than the page handles.
+A link can carry such text as `settings=` after `#`: the page reads it as if pasted, then drops it
+from the address.
+
+### Links from the userscript
+
+The [Tidy up your Dashboard](https://github.com/pdxLife/warlight-muli-script) userscript adds a
+Pick combinations button to war.app games in picking. It opens this page with what it reads from
+the game, so these must keep working:
+
+- The address `/wl-tools/picks/`. If the page moves, keep a redirect or update `PICK_TOOL_URL` in
+  the userscript.
+- `g`: the game, one of the `GAMES` ids in `picks/picks.js` (`1v1`, `2v2`, `3v3`, `ffa3` to `ffa6`).
+- `s`: starts per player.
+- `p`: the player's picks in order, separated by `|` (the userscript strips `|` from names).
+- `settings`: war.app's Settings window as `Label:` and value lines, only `Template Used`, `Teams`,
+  `Automatic or Manual distribution`, `Territory limit per player` and `Move order`, for example
+  `Territory limit per player:\n6\nMove order:\nCycle`. These are war.app's own labels, so
+  `picks/settings.js` has to keep reading them.
+
+Any of them can be missing: no `settings` until the player has opened the game's Settings window,
+no `p` before the first pick. The userscript never sends `n`, `m`, `t`, `r`, `k` or `z`.
 
 To refresh the template list:
 

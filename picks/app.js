@@ -377,7 +377,7 @@ function chooseTemplate(i) {
 
 const gameName = (id) => (id.startsWith("ffa") ? `free for all with ${GAMES.find((g) => g.id === id).players} players` : id);
 
-function applyPastedSettings(text) {
+function applyPastedSettings(text, gameFromLink = false) {
   const note = $("settingsNote");
   if (!text.trim()) {
     note.textContent = "";
@@ -429,7 +429,7 @@ function applyPastedSettings(text) {
   const t = templateOf(state.template);
   let html = read.length ? `Read ${read.join(", ")}${t ? ` (${esc(t.name)})` : ""}.` : "";
   if (kept.length) html += ` Kept ${kept.join(", ")} as before.`;
-  if (!game && !r.size) html += ` It doesn't say how many players or teams there are, so set the game above: it is ${gameName(state.game)}.`;
+  if (!game && !r.size) html += gameFromLink ? ` The game, ${gameName(state.game)}, came with the link.` : ` It doesn't say how many players or teams there are, so set the game above: it is ${gameName(state.game)}.`;
   if (r.distribution !== "manual" && !t) html += ` It doesn't say that players pick, so check that they do.`;
   if (problems.length) html = `<span class="bad">${problems.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}.</span> ${html}`;
   note.innerHTML = html;
@@ -587,10 +587,18 @@ $("lostSize").addEventListener("change", (e) => {
   writeHash();
 });
 
-window.addEventListener("hashchange", () => {
+// A link can carry a game's settings text, as the War.app userscript sends it; writeHash drops it from the address.
+function loadFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1));
+  const settings = h.get("settings");
   readHash();
   recompute();
-});
+  if (!settings) return;
+  $("settingsText").value = settings;
+  $("settingsText").closest("details").open = true;
+  applyPastedSettings(settings, h.has("g"));
+}
 
-readHash();
-recompute();
+window.addEventListener("hashchange", loadFromHash);
+
+loadFromHash();
