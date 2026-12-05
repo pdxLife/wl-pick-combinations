@@ -1,9 +1,10 @@
-import { MAX_STARTS, combinations, lostTogether, maskOf, regionReport } from "./picks.js";
+import { GAMES, combinations, listLengths, lostTogether, maskOf, maxStarts, regionReport } from "./picks.js";
 
 const REGIONS = ["A", "B", "C", "D"];
 const $ = (id) => document.getElementById(id);
 
 const state = {
+  game: "1v1",
   starts: 4,
   listLength: 8,
   moveOrder: "cyclic",
@@ -17,23 +18,49 @@ const state = {
 
 let rows = [];
 
+const players = () => GAMES.find((g) => g.id === state.game).players;
+const ORDINALS = ["1st", "2nd", "3rd", "4th", "5th", "6th"];
+
+function place(seat) {
+  return players() === 2 ? ["first", "second"][seat] : ORDINALS[seat];
+}
+
+function orList(seats, word = "or") {
+  const o = seats.map(place);
+  return o.length < 2 ? o.join("") : `${o.slice(0, -1).join(", ")} ${word} ${o[o.length - 1]}`;
+}
+
+function possibleSeats(row) {
+  return row.seats.flatMap((p, i) => (p ? [i] : []));
+}
+
+function setGame(id) {
+  state.game = GAMES.some((g) => g.id === id) ? id : "1v1";
+  state.starts = Math.min(state.starts, maxStarts(players()));
+  const lengths = listLengths(state.starts, players());
+  if (!lengths.includes(state.listLength)) state.listLength = lengths[lengths.length - 1];
+  if (typeof state.filter === "number" && state.filter >= players()) state.filter = "all";
+}
+
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  state.game = GAMES.some((g) => g.id === h.get("g")) ? h.get("g") : "1v1";
   const starts = Number(h.get("s"));
-  state.starts = starts >= 1 && starts <= MAX_STARTS ? starts : 4;
+  state.starts = starts >= 1 && starts <= maxStarts(players()) ? starts : Math.min(4, maxStarts(players()));
   const n = Number(h.get("n"));
-  state.listLength = n >= state.starts && n <= 2 * state.starts ? n : 2 * state.starts;
+  const lengths = listLengths(state.starts, players());
+  state.listLength = lengths.includes(n) ? n : lengths[lengths.length - 1];
   state.moveOrder = h.get("m") === "r" ? "random" : "cyclic";
   const r = h.get("r") || "";
   state.regions = [...r].map((c) => (REGIONS.includes(c) ? c : ""));
   state.names = (h.get("p") || "").split("|").map((s) => s.slice(0, 40));
   const whole = (v, fallback) => {
     const x = Math.trunc(Number(v));
-    return x >= 1 && x <= 2 * MAX_STARTS ? x : fallback;
+    return x >= 1 && x <= 16 ? x : fallback;
   };
   state.lostTop = whole(h.get("k"), 5);
   state.lostSize = whole(h.get("z"), 3);
@@ -41,6 +68,7 @@ function readHash() {
 
 function writeHash() {
   const h = new URLSearchParams();
+  if (state.game !== "1v1") h.set("g", state.game);
   h.set("s", state.starts);
   h.set("n", state.listLength);
   if (state.moveOrder === "random") h.set("m", "r");
@@ -66,11 +94,27 @@ function pickChip(p, withName = false) {
   return `<span class="pick${cls}"${title}>${label}</span>`;
 }
 
+function moveFirstTurns(seat, n) {
+  const out = [];
+  for (let t = 1; out.length < 3; t++) if (t % n === (n - seat) % n) out.push(t);
+  return out.join(", ");
+}
+
 function describeTell(row) {
-  if (row.first && row.second) return `<span class="muted">Could be either</span>`;
-  const who = row.first ? "first" : "second";
-  if (state.moveOrder === "random") return `Picked ${who}`;
-  return `Picked ${who}: you move first on ${row.first ? "even" : "odd"} turns`;
+  const seats = possibleSeats(row);
+  const n = players();
+  if (seats.length === n) return `<span class="muted">Could be ${n === 2 ? "either" : "any"}</span>`;
+  if (seats.length > 1) return `Picked ${orList(seats)}`;
+  const who = `Picked ${place(seats[0])}`;
+  if (state.moveOrder === "random") return who;
+  if (n === 2) return `${who}: you move first on ${seats[0] === 0 ? "even" : "odd"} turns`;
+  return `${who}: you move first on turns ${moveFirstTurns(seats[0], n)} …`;
+}
+
+function pickerNames(seats) {
+  if (players() === 2) return "They";
+  seats = [...new Set(seats)].sort((a, b) => a - b);
+  return `The ${orList(seats, "and")} picker${seats.length > 1 ? "s" : ""}`;
 }
 
 function describePath(path) {
@@ -81,18 +125,21 @@ function describePath(path) {
           ? `<span class="step you">You: random start</span>`
           : `<span class="step you">You get ${pickChip(step.pick, true)}</span>`;
       }
-      return step.pick === null
-        ? `<span class="step them other">They pick elsewhere</span>`
-        : `<span class="step them">They take ${pickChip(step.pick, true)}</span>`;
+      const taken = step.picks.map((p, i) => `<span class="step them">${pickerNames([step.seats[i]])} ${players() === 2 ? "take" : "takes"} ${pickChip(p, true)}</span>`);
+      const rest = step.seats.slice(step.picks.length);
+      if (!rest.length) return taken.join("");
+      const elsewhere = players() === 2
+        ? rest.map(() => `<span class="step them other">They pick elsewhere</span>`).join("")
+        : `<span class="step them other">${pickerNames(rest)} ${new Set(rest).size > 1 ? "pick" : "picks"} elsewhere</span>`;
+      return taken.join("") + elsewhere;
     })
     .join("");
 }
 
 function renderSetup() {
-  fillSelect($("starts"), Array.from({ length: MAX_STARTS }, (_, i) => i + 1), state.starts);
-  const lengths = [];
-  for (let n = state.starts; n <= 2 * state.starts; n++) lengths.push(n);
-  fillSelect($("listLength"), lengths, state.listLength);
+  $("game").innerHTML = GAMES.map((g) => `<option value="${g.id}"${g.id === state.game ? " selected" : ""}>${g.label}</option>`).join("");
+  fillSelect($("starts"), Array.from({ length: maxStarts(players()) }, (_, i) => i + 1), state.starts);
+  fillSelect($("listLength"), listLengths(state.starts, players()), state.listLength);
   $("moveOrder").value = state.moveOrder;
 }
 
@@ -108,17 +155,27 @@ function renderPickList() {
   $("pickList").innerHTML = items.join("");
 }
 
-function regionLine(rep, order, count) {
-  const r = rep[order];
-  if (r.min === Infinity) return "";
+function regionLines(rep, count) {
+  const groups = new Map();
+  rep.forEach((r, seat) => {
+    if (r.min === Infinity) return;
+    const k = `${r.min}|${r.max}`;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(seat);
+  });
+  return [...groups.values()].map((seats) => regionLine(rep, seats, count)).join("");
+}
+
+function regionLine(rep, seats, count) {
+  const r = rep[seats[0]];
   const span = r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`;
-  const label = order === "first" ? "Picking first" : "Picking second";
+  const label = seats.length === rep.length ? (rep.length === 2 ? "Either way" : "Any place") : `Picking ${orList(seats)}`;
   let verdict;
   if (r.min > 0) verdict = `<span class="good">safe</span>`;
   else if (r.max === 0) verdict = `<span class="bad">never any</span>`;
   else verdict = `<span class="bad">can be shut out</span>`;
   const how = r.min === 0 && r.max > 0 && r.shutout
-    ? `<details><summary>How</summary><div class="path">${describePath(r.shutout[order])}</div></details>`
+    ? `<details><summary>How</summary><div class="path">${describePath(r.shutout.seats[seats[0]])}</div></details>`
     : "";
   return `<div class="rline"><b>${label}:</b> ${span} of ${count}, ${verdict}${how}</div>`;
 }
@@ -134,16 +191,15 @@ function renderRegions() {
       const picks = [];
       state.regions.slice(0, state.listLength).forEach((c, i) => c === r && picks.push(i + 1));
       const rep = regionReport(rows, maskOf(picks));
-      return `<div class="region"><div class="region-head"><span class="rbadge r-${r}">${r}</span> ${picks.map((p) => pickChip(p, true)).join("")}</div>${regionLine(rep, "first", picks.length)}${regionLine(rep, "second", picks.length)}</div>`;
+      return `<div class="region"><div class="region-head"><span class="rbadge r-${r}">${r}</span> ${picks.map((p) => pickChip(p, true)).join("")}</div>${regionLines(rep, picks.length)}</div>`;
     })
     .join("");
 }
 
 function visibleRows() {
   return rows.filter((row) => {
-    if (state.filter === "tells") return !row.first !== !row.second;
-    if (state.filter === "first") return row.first;
-    if (state.filter === "second") return row.second;
+    if (state.filter === "tells") return possibleSeats(row).length === 1;
+    if (typeof state.filter === "number") return row.seats[state.filter];
     return true;
   });
 }
@@ -153,8 +209,16 @@ const ROW_LIMIT = 200;
 function renderResults() {
   const matching = visibleRows();
   const shown = state.showAll ? matching : matching.slice(0, ROW_LIMIT);
-  const tells = rows.filter((r) => !r.first !== !r.second).length;
-  $("resultSummary").textContent = `${rows.length} results, ${tells} showing who picked first.`;
+  const n = players();
+  const tells = rows.filter((r) => possibleSeats(r).length === 1).length;
+  $("resultSummary").textContent = `${rows.length} results, ${tells} showing ${n === 2 ? "who picked first" : "your place in the pick order"}.`;
+  const seatHead = ORDINALS.slice(0, n).map((o) => `<th class="mark" title="Possible if you picked ${o}">${n === 2 ? `Picked ${o}` : o}</th>`).join("");
+  $("resultHead").innerHTML = `<tr><th>You end with</th>${seatHead}<th>What it tells you</th></tr>`;
+  $("rowFilter").innerHTML = [
+    ["all", "All"],
+    ["tells", n === 2 ? "Tells who picked first" : "Tells your place"],
+    ...ORDINALS.slice(0, n).map((o, i) => [i, `Possible picking ${place(i)}`]),
+  ].map(([f, label]) => `<button type="button" data-filter="${f}">${label}</button>`).join("");
   const more = $("showAll");
   more.hidden = shown.length === matching.length;
   more.textContent = `Show all ${matching.length} results`;
@@ -164,19 +228,19 @@ function renderResults() {
       const key = `${row.got}|${row.randoms}`;
       const picks = row.picks.map(pickChip).join("") + (row.randoms ? `<span class="pick random">+${row.randoms} random</span>` : "");
       const open = state.open.has(key);
-      let html = `<tr class="result${open ? " open" : ""}" data-key="${key}" tabindex="0"><td class="picks">${picks}<div class="tell-sm">${describeTell(row)}</div></td><td>${mark(row.first)}</td><td>${mark(row.second)}</td><td class="tell">${describeTell(row)}</td></tr>`;
+      const marks = row.seats.map((p) => `<td class="mark">${mark(p)}</td>`).join("");
+      let html = `<tr class="result${open ? " open" : ""}" data-key="${key}" tabindex="0"><td class="picks">${picks}<div class="tell-sm">${describeTell(row)}</div></td>${marks}<td class="tell">${describeTell(row)}</td></tr>`;
       if (open) {
-        const ways = ["first", "second"]
-          .filter((o) => row[o])
-          .map((o) => `<div class="way"><b>Picking ${o}</b><div class="path">${describePath(row[o])}</div></div>`)
+        const ways = possibleSeats(row)
+          .map((s) => `<div class="way"><b>Picking ${place(s)}</b><div class="path">${describePath(row.seats[s])}</div></div>`)
           .join("");
-        html += `<tr class="detail"><td colspan="4"><div class="ways">${ways}</div></td></tr>`;
+        html += `<tr class="detail"><td colspan="${n + 2}"><div class="ways">${ways}</div></td></tr>`;
       }
       return html;
     })
     .join("");
   document.querySelectorAll("#rowFilter button").forEach((b) => {
-    const on = b.dataset.filter === state.filter;
+    const on = b.dataset.filter === String(state.filter);
     b.classList.toggle("on", on);
     b.setAttribute("aria-checked", on);
     b.setAttribute("role", "radio");
@@ -197,13 +261,17 @@ function renderLost() {
     $("lost").innerHTML = `<p>None: you always keep at least one.</p>`;
     return;
   }
-  const when = (l) => (l.first && l.second ? "either way" : l.first ? "only picking first" : "only picking second");
+  const when = (l) => {
+    const seats = l.seats.flatMap((p, i) => (p ? [i] : []));
+    if (seats.length === l.seats.length) return l.seats.length === 2 ? "either way" : "any place";
+    return `only picking ${orList(seats)}`;
+  };
   $("lost").innerHTML =
     `<ul class="lost-list">${lost.map((l) => `<li>${l.picks.map((p) => pickChip(p, true)).join("")} <span class="muted">${when(l)}</span></li>`).join("")}</ul>`;
 }
 
 function recompute() {
-  rows = combinations(state.starts, state.listLength);
+  rows = combinations(state.starts, state.listLength, players());
   state.open.clear();
   state.showAll = false;
   renderAll();
@@ -225,9 +293,14 @@ function renderAfterPickChange() {
   writeHash();
 }
 
+$("game").addEventListener("change", (e) => {
+  setGame(e.target.value);
+  recompute();
+});
 $("starts").addEventListener("change", (e) => {
   state.starts = Number(e.target.value);
-  state.listLength = 2 * state.starts;
+  const lengths = listLengths(state.starts, players());
+  state.listLength = lengths[lengths.length - 1];
   recompute();
 });
 $("listLength").addEventListener("change", (e) => {
@@ -269,7 +342,8 @@ $("copyLink").addEventListener("click", async (e) => {
 $("rowFilter").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-filter]");
   if (!b) return;
-  state.filter = b.dataset.filter;
+  const f = b.dataset.filter;
+  state.filter = /^\d$/.test(f) ? Number(f) : f;
   state.showAll = false;
   renderResults();
 });

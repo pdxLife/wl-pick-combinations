@@ -1,21 +1,32 @@
 # War.app tools
 
 Static calculators for war.app strategy, served at https://pdxlife.github.io/wl-tools/ and
-linked from the [strategy guide](https://custom.wl-stats.com/strategy).
+linked from the [strategy guide](https://custom.wl-stats.com/strategy). Each tool keeps its
+settings in the address after `#`, so a link brings them back. The look is shared in `style.css`;
+a new tool is a folder with its own `index.html`, plus a link in each page's menu and in the index.
 
-- `picks/`: pick combinations for 1v1 games with manual distribution. Starts go out first picker,
-  second, second, first, ...; each player gets their highest free pick. It lists every set of picks
-  you can end up with, which ones show who picked first, which regions you can lose and which picks
-  you can lose together.
-- `blockade/`: sizing a blockade with a failed transfer-only (it locks armies in place) and a
-  percentage transfer back as the last order, so the blockade has the size you want whether or not
-  you are attacked. Combat, rounding, luck and the stand-guard rule follow the war.app wiki;
-  marked armies stay marked when the stack is hit, as in GiantFrog's formulas in the
-  "Blockade pro" forum thread.
+## Pick combinations (`picks/`)
 
-Each tool keeps its settings in the address after `#`, so a link brings them back. Shared look in
-`style.css`; a new tool is a folder with its own `index.html`, a link in each page's menu and in
-the index.
+For games with manual distribution: 1v1, 2v2, 3v3 and free for all with 3 to 6 players. It shows
+every set of your picks you can end up with and from which places in the pick order, which results
+tell you your place (and so, with cyclic move order, when you move first), whether you can be shut
+out of a region of picks, and which picks you can lose together.
+
+Starts are handed out one at a time, forwards then backwards: first, second, second, first, ... in
+1v1, and 1st, 2nd, 3rd, 4th, 4th, 3rd, ... with four players. Each player gets the highest free
+pick on their list, or a random start once it runs out. Every other player's list can be anything,
+so `picks/picks.js` walks every choice they can make; teammates count like anyone else. Each run of
+other players' turns is handled at once, and picks too far down the list to reach you are dropped,
+which keeps the largest settings to well under a second.
+
+## Blockade calculator (`blockade/`)
+
+Sizes a blockade with a failed transfer-only, which locks armies in place, and a percentage
+transfer back as the last order, so the blockade has the size you want whether or not you are
+attacked. Combat, rounding, luck and the stand-guard rule follow the war.app wiki; marked armies
+stay marked when the stack is hit, as in GiantFrog's formulas in the "Blockade pro" forum thread.
+
+## Run it
 
 No build step. Serve the folder and open it:
 

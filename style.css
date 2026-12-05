@@ -246,6 +246,7 @@ th {
 }
 td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 td.picks { white-space: nowrap; }
+th.mark, td.mark { text-align: center; }
 .tell-sm { display: none; }
 tr.result { cursor: pointer; }
 tr.result:hover, tr.result.open { background: var(--surface-2); }
