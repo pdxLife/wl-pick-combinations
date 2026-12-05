@@ -30,6 +30,17 @@ up to 16) to well under a second in the browser.
 
 The tests in `test/` check it against the statements in the strategy guide.
 
+## Templates
+
+The Template menu fills in the game, starts and move order of an AWP, MTL or Clan League template.
+The settings come from [wl-stats](https://custom.wl-stats.com/templates) and are kept in
+`templates.js`, since the page makes no network requests. Templates where players don't pick, or
+that have more starts than the page handles, are left out. To refresh the list:
+
+```bash
+npm run templates
+```
+
 ## Run it
 
 No build step. Serve the folder and open it:
