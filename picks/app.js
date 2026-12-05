@@ -180,6 +180,25 @@ function waysHtml(row) {
     .join("");
 }
 
+function gotVerdict(row) {
+  const n = players();
+  const seats = possibleSeats(row);
+  if (seats.length === n) {
+    return n === 2
+      ? ["v-either", "Could be either", "Either picker can end up with these, so they don't tell you who picked first."]
+      : ["v-either", "Could be any place", "Every place in the pick order can end up with these, so they don't tell you yours."];
+  }
+  if (seats.length > 1) return ["v-either", `Picked ${orList(seats)}`, "Not enough to tell your exact place in the pick order."];
+  const title = `Picked ${place(seats[0])}`;
+  if (state.moveOrder === "random") return ["v-tells", title, "Move order is random, so this doesn't say when you move first."];
+  return ["v-tells", title, n === 2 ? `You move first on ${seats[0] === 0 ? "even" : "odd"} turns.` : `You move first on turns ${moveFirstTurns(seats[0], n)} …`];
+}
+
+function setVerdict(kind, title, detail, badge = "") {
+  $("gotVerdict").className = `verdict ${kind}`;
+  $("gotVerdict").innerHTML = `<div class="verdict-title">${title}${badge}</div><div class="verdict-detail">${detail}</div>`;
+}
+
 function renderGot() {
   const got = gotPicks();
   $("gotPicks").innerHTML = Array.from({ length: state.listLength }, (_, i) => {
@@ -190,24 +209,24 @@ function renderGot() {
   }).join("");
   $("clearGot").hidden = !got.length;
   const out = $("gotResult");
+  out.innerHTML = "";
   if (!got.length) {
-    out.innerHTML = "";
+    setVerdict("v-empty", "Nothing ticked yet", "What your starts tell you about the pick order shows here.");
     return;
   }
   if (got.length > state.starts) {
-    out.innerHTML = `<p><span class="bad">That's ${got.length} picks, but everyone starts with ${state.starts}.</span></p>`;
+    setVerdict("v-bad", `That's ${got.length} picks`, `Everyone starts with ${state.starts}.`);
     return;
   }
   const randoms = state.starts - got.length;
-  const chips = randoms ? `<span class="pick random">+${randoms} random</span>` : "";
+  const badge = randoms ? `<span class="pick random">+${randoms} random</span>` : "";
   const row = myRow();
   if (!row) {
-    out.innerHTML = `<div class="got-line">${chips}<span class="bad">Can't happen with these settings.</span></div>`
-      + `<p class="small">Check the game, the starts and the order of your list${randoms ? `, and that you got ${randoms} random ${randoms === 1 ? "start" : "starts"}: that only happens once every pick on your list is gone` : ""}.</p>`;
+    setVerdict("v-bad", "Can't happen with these settings", `Check the game, the starts and the order of your list${randoms ? `, and that you got ${randoms} random ${randoms === 1 ? "start" : "starts"}: that only happens once every pick on your list is gone` : ""}.`, badge);
     return;
   }
-  out.innerHTML = `<div class="got-line">${chips}<span class="tell-got">${describeTell(row)}</span></div>`
-    + `<details><summary>How it happens</summary><div class="ways">${waysHtml(row)}</div></details>`;
+  setVerdict(...gotVerdict(row), badge);
+  out.innerHTML = `<details><summary>How it happens</summary><div class="ways">${waysHtml(row)}</div></details>`;
 }
 
 function renderSetup() {

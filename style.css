@@ -253,11 +253,23 @@ select { min-width: 96px; }
 }
 .chips button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 
+.verdict {
+  margin: 6px 0 12px; padding: 12px 14px;
+  border: 1px solid var(--line-2); border-left-width: 4px; border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.verdict-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 20px; font-weight: 700; color: var(--fg); }
+.verdict-title .pick { font-size: 13px; }
+.verdict-detail { margin-top: 2px; font-size: 14px; color: var(--fg-2); }
+.verdict.v-empty .verdict-title { font-size: 15px; color: var(--fg-2); }
+.verdict.v-tells { background: var(--win-soft); border-color: var(--win); }
+.verdict.v-tells .verdict-title { color: var(--win); }
+.verdict.v-either { background: var(--accent-soft); border-color: var(--accent); }
+.verdict.v-either .verdict-title { color: var(--accent); }
+.verdict.v-bad { background: var(--danger-soft); border-color: var(--danger); }
+.verdict.v-bad .verdict-title { color: var(--danger); }
 .got-result { margin-top: 12px; }
 .got-result:empty { display: none; }
-.got-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.got-line .tell-got { font-weight: 600; color: var(--fg); }
-.got-result details { margin-top: 8px; }
 .got-result summary { cursor: pointer; color: var(--accent); font-size: 13px; }
 .got-result .ways { position: static; }
 tr.result.mine td { background: var(--accent-soft); }
