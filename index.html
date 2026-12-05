@@ -16,7 +16,7 @@
 <main>
   <header class="page-head">
     <h1>Pick combinations</h1>
-    <p class="lede">For 1v1 war.app games with manual distribution: every set of your picks you can end up with, which results tell you who picked first, and which regions your opponent can shut you out of.</p>
+    <p class="lede">Which picks you can end up with in a 1v1 war.app game, and what they tell you.</p>
   </header>
 
   <section class="card">
@@ -40,7 +40,7 @@
   <div class="grid">
     <section class="card">
       <h2>Your picks</h2>
-      <p class="small">Name a pick to remember it, and put picks that belong together in a region (A to D) to see whether you can be shut out of it.</p>
+      <p class="small">Group picks into regions A to D to see if you can lose them all.</p>
       <ol id="pickList" class="pick-list"></ol>
       <div class="row-actions">
         <button type="button" id="clearRegions" class="btn">Clear regions</button>
@@ -74,7 +74,7 @@
       </table>
     </div>
     <div class="row-actions"><button type="button" id="showAll" class="btn" hidden></button></div>
-    <p class="small">Click a result to see one way it can happen.</p>
+    <p class="small">Click a result to see how it happens.</p>
   </section>
 
   <section class="card">
@@ -91,10 +91,9 @@
   <section class="card how">
     <h2>How picking works</h2>
     <ul>
-      <li>Both players rank their picks. A coin flip decides who picks first, and starts are handed out one at a time in the order first, second, second, first, first, second, second, first and so on.</li>
-      <li>At each turn of the order a player gets the highest pick on their list that nobody has yet. If the whole list is gone, they get a random start.</li>
-      <li>Your opponent's list can be anything, so every pick of theirs can land on any of your picks that is still free, or somewhere else. The results above are every combination that can come out.</li>
-      <li>With cyclic move order the picks count as turn 0 and the order flips every turn: if you picked first, you move first on even turns. With random move order a fresh coin flip decides each turn, so picks tell you nothing about it.</li>
+      <li>Starts go out one at a time: first picker, second, second, first, first, second, and so on.</li>
+      <li>Each time you get your highest free pick, or a random start once your list runs out.</li>
+      <li>Cyclic move order flips every turn, with picks as turn 0: the first picker moves first on even turns.</li>
     </ul>
     <p class="small">More in the <a href="https://custom.wl-stats.com/strategy">strategy guide</a>.</p>
   </section>

@@ -69,9 +69,8 @@ function pickChip(p, withName = false) {
 function describeTell(row) {
   if (row.first && row.second) return `<span class="muted">Could be either</span>`;
   const who = row.first ? "first" : "second";
-  if (state.moveOrder === "random") return `You picked ${who}`;
-  const turns = row.first ? "2, 4, 6" : "1, 3, 5";
-  return `You picked ${who}: you move first on turns ${turns} …`;
+  if (state.moveOrder === "random") return `Picked ${who}`;
+  return `Picked ${who}: you move first on ${row.first ? "even" : "odd"} turns`;
 }
 
 function describePath(path) {
@@ -112,22 +111,22 @@ function renderPickList() {
 function regionLine(rep, order, count) {
   const r = rep[order];
   if (r.min === Infinity) return "";
-  const span = r.min === r.max ? `${r.min}` : `${r.min} to ${r.max}`;
+  const span = r.min === r.max ? `${r.min}` : `${r.min}–${r.max}`;
   const label = order === "first" ? "Picking first" : "Picking second";
   let verdict;
-  if (r.min > 0) verdict = `<span class="good">always at least ${r.min}</span>`;
+  if (r.min > 0) verdict = `<span class="good">safe</span>`;
   else if (r.max === 0) verdict = `<span class="bad">never any</span>`;
   else verdict = `<span class="bad">can be shut out</span>`;
   const how = r.min === 0 && r.max > 0 && r.shutout
     ? `<details><summary>How</summary><div class="path">${describePath(r.shutout[order])}</div></details>`
     : "";
-  return `<div class="rline"><b>${label}</b> you get ${span} of ${count}: ${verdict}${how}</div>`;
+  return `<div class="rline"><b>${label}:</b> ${span} of ${count}, ${verdict}${how}</div>`;
 }
 
 function renderRegions() {
   const used = REGIONS.filter((r) => state.regions.slice(0, state.listLength).includes(r));
   if (!used.length) {
-    $("regions").innerHTML = `<p class="small">No regions yet. Mark picks with A to D on the left, for example the picks around one bonus you want to be sure of.</p>`;
+    $("regions").innerHTML = `<p class="small">None yet: mark picks A to D, such as those around one bonus.</p>`;
     return;
   }
   $("regions").innerHTML = used
@@ -155,9 +154,7 @@ function renderResults() {
   const matching = visibleRows();
   const shown = state.showAll ? matching : matching.slice(0, ROW_LIMIT);
   const tells = rows.filter((r) => !r.first !== !r.second).length;
-  const results = rows.length === 1 ? "1 possible result" : `${rows.length} possible results`;
-  const tellText = tells === 1 ? "1 of which tells" : `${tells} of which tell`;
-  $("resultSummary").textContent = `${results}, ${tellText} you who picked first.`;
+  $("resultSummary").textContent = `${rows.length} results, ${tells} showing who picked first.`;
   const more = $("showAll");
   more.hidden = shown.length === matching.length;
   more.textContent = `Show all ${matching.length} results`;
@@ -196,19 +193,12 @@ function renderLost() {
   fillSelect($("lostTop"), tops, state.lostTop);
   fillSelect($("lostSize"), sizes, state.lostSize);
   const lost = lostTogether(rows, state.lostTop, state.lostSize);
-  const one = state.lostSize === 1;
   if (!lost.length) {
-    $("lost").innerHTML = one
-      ? `<p>None: you always get every one of your first ${state.lostTop} picks.</p>`
-      : `<p>None: you always end up with at least one of any ${state.lostSize} of your first ${state.lostTop} picks.</p>`;
+    $("lost").innerHTML = `<p>None: you always keep at least one.</p>`;
     return;
   }
-  const when = (l) => (l.first && l.second ? "whoever picked first" : l.first ? "only if you picked first" : "only if you picked second");
-  const intro = one
-    ? `You can lose each of these. You always get the rest of your first ${state.lostTop}.`
-    : `You can end up with none of these ${state.lostSize} together. Any other ${state.lostSize} of your first ${state.lostTop} always give you at least one.`;
+  const when = (l) => (l.first && l.second ? "either way" : l.first ? "only picking first" : "only picking second");
   $("lost").innerHTML =
-    `<p class="small">${intro}</p>` +
     `<ul class="lost-list">${lost.map((l) => `<li>${l.picks.map((p) => pickChip(p, true)).join("")} <span class="muted">${when(l)}</span></li>`).join("")}</ul>`;
 }
 
