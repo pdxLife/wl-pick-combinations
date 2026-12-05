@@ -1,30 +1,21 @@
-# Pick combinations
+# War.app tools
 
-A small static site for 1v1 war.app games with manual distribution. Set the starts per player and
-the length of your pick list, and it shows:
+Static calculators for war.app strategy, served at https://pdxlife.github.io/wl-tools/ and
+linked from the [strategy guide](https://custom.wl-stats.com/strategy).
 
-- every set of your picks you can end up with, and whether it can happen when you picked first,
-  second or either, with one way each result can come about;
-- which results tell you who picked first, and so (with cyclic move order) who moves first on
-  which turns;
-- for picks you group into regions, how many of them you always get and whether your opponent can
-  shut you out;
-- which picks among your first few you can lose together.
+- `picks/`: pick combinations for 1v1 games with manual distribution. Starts go out first picker,
+  second, second, first, ...; each player gets their highest free pick. It lists every set of picks
+  you can end up with, which ones show who picked first, which regions you can lose and which picks
+  you can lose together.
+- `blockade/`: sizing a blockade with a failed transfer-only (it locks armies in place) and a
+  percentage transfer back as the last order, so the blockade has the size you want whether or not
+  you are attacked. Combat, rounding, luck and the stand-guard rule follow the war.app wiki;
+  marked armies stay marked when the stack is hit, as in GiantFrog's formulas in the
+  "Blockade pro" forum thread.
 
-It goes with the "Picks and move order" section of the
-[strategy guide](https://custom.wl-stats.com/strategy).
-
-## How it works
-
-Starts are handed out in the order first, second, second, first, first, second, ... and at each
-turn a player gets the highest pick on their list that is still free (a random start once the list
-is used up). The opponent's list can be anything, so `picks.js` walks every choice the opponent
-can make at each of their turns: one of your still-free picks, or somewhere else. That is small
-enough to enumerate in the browser up to 8 starts with a list of 16.
-
-The tests in `test/` check it against the statements in the strategy guide.
-
-## Run it
+Each tool keeps its settings in the address after `#`, so a link brings them back. Shared look in
+`style.css`; a new tool is a folder with its own `index.html`, a link in each page's menu and in
+the index.
 
 No build step. Serve the folder and open it:
 
@@ -35,5 +26,3 @@ python3 -m http.server 8790
 ```bash
 npm test
 ```
-
-Settings, regions and pick names are kept in the address after `#`, so a link brings them back.

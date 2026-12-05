@@ -4,100 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Pick combinations</title>
-<meta name="description" content="Every set of picks you can end up with in a 1v1 war.app game, which results tell you who picked first, and which regions you can be shut out of.">
+<title>War.app tools</title>
+<meta name="description" content="Calculators for war.app strategy: pick combinations and blockade sizes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><text x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' fill='white' text-anchor='middle'>1·2</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><text x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' fill='white' text-anchor='middle'>W</text></svg>">
 </head>
 <body>
+<nav class="site-nav"><a class="home" href="./" aria-current="page">War.app tools</a><a href="picks/">Picks</a><a href="blockade/">Blockade</a></nav>
 <main>
   <header class="page-head">
-    <h1>Pick combinations</h1>
-    <p class="lede">Which picks you can end up with in a 1v1 war.app game, and what they tell you.</p>
+    <h1>War.app tools</h1>
+    <p class="lede">Calculators for war.app strategy.</p>
   </header>
-
   <section class="card">
-    <h2>Setup</h2>
-    <div class="setup">
-      <label>Starts per player
-        <select id="starts"></select>
-      </label>
-      <label>Picks in your list
-        <select id="listLength"></select>
-      </label>
-      <label>Move order
-        <select id="moveOrder">
-          <option value="cyclic">Cyclic</option>
-          <option value="random">Random</option>
-        </select>
-      </label>
-    </div>
-  </section>
-
-  <div class="grid">
-    <section class="card">
-      <h2>Your picks</h2>
-      <p class="small">Group picks into regions A to D to see if you can lose them all.</p>
-      <ol id="pickList" class="pick-list"></ol>
-      <div class="row-actions">
-        <button type="button" id="clearRegions" class="btn">Clear regions</button>
-        <button type="button" id="copyLink" class="btn">Copy link</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>Regions</h2>
-      <div id="regions"></div>
-    </section>
-  </div>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Every result</h2>
-      <div class="chips" id="rowFilter" role="radiogroup" aria-label="Show">
-        <button type="button" data-filter="all" class="chip on">All</button>
-        <button type="button" data-filter="tells">Tells who picked first</button>
-        <button type="button" data-filter="first">Possible picking first</button>
-        <button type="button" data-filter="second">Possible picking second</button>
-      </div>
-    </div>
-    <p class="small" id="resultSummary"></p>
-    <div class="table-wrap">
-      <table class="results">
-        <thead>
-          <tr><th>You end with</th><th title="Possible if you picked first">Picked 1st</th><th title="Possible if you picked second">Picked 2nd</th><th>What it tells you</th></tr>
-        </thead>
-        <tbody id="results"></tbody>
-      </table>
-    </div>
-    <div class="row-actions"><button type="button" id="showAll" class="btn" hidden></button></div>
-    <p class="small">Click a result to see how it happens.</p>
-  </section>
-
-  <section class="card">
-    <div class="card-head">
-      <h2>Picks you can lose together</h2>
-      <div class="inline-selects">
-        <label><select id="lostSize"></select> of your</label>
-        <label>first <select id="lostTop"></select></label>
-      </div>
-    </div>
-    <div id="lost"></div>
-  </section>
-
-  <section class="card how">
-    <h2>How picking works</h2>
-    <ul>
-      <li>Starts go out one at a time: first picker, second, second, first, first, second, and so on.</li>
-      <li>Each time you get your highest free pick, or a random start once your list runs out.</li>
-      <li>Cyclic move order flips every turn, with picks as turn 0: the first picker moves first on even turns.</li>
+    <ul class="tool-list">
+      <li><a href="picks/">Pick combinations</a><p>Which picks you can end up with in a 1v1 game, and what they tell you.</p></li>
+      <li><a href="blockade/">Blockade calculator</a><p>Size a blockade for both cases, attacked or not.</p></li>
     </ul>
-    <p class="small">More in the <a href="https://custom.wl-stats.com/strategy">strategy guide</a>.</p>
   </section>
+  <p class="small">More in the <a href="https://custom.wl-stats.com/strategy">strategy guide</a>.</p>
 </main>
-<script type="module" src="app.js"></script>
 </body>
 </html>

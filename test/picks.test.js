@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { combinations, lostTogether, maskOf, regionReport, slotOrder } from "../picks.js";
+import { combinations, lostTogether, maskOf, regionReport, slotOrder } from "../picks/picks.js";
 
 const key = (picks) => picks.join("-");
 

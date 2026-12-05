@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Blockade calculator</title>
+<meta name="description" content="Size a war.app blockade for both cases, attacked or not, with a failed transfer-only and a percentage transfer back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><rect x='9' y='9' width='14' height='14' rx='2' fill='none' stroke='white' stroke-width='3'/></svg>">
+</head>
+<body>
+<nav class="site-nav"><a class="home" href="../">War.app tools</a><a href="../picks/">Picks</a><a href="../blockade/" aria-current="page">Blockade</a></nav>
+<main>
+  <header class="page-head">
+    <h1>Blockade calculator</h1>
+    <p class="lede">Size a blockade for both cases, attacked or not, with a failed transfer-only and a percentage transfer back.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Your stack</h2>
+      <div class="fields">
+        <label>Armies on the territory <input type="number" id="stack" min="1" max="2000" inputmode="numeric"></label>
+        <label>Expected attack <input type="number" id="attack" min="0" max="3000" inputmode="numeric"></label>
+        <label>Keep if not attacked <input type="number" id="wantCalm" min="1" inputmode="numeric"></label>
+        <label>Keep if attacked <input type="number" id="wantHit" min="1" inputmode="numeric"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Your orders</h2>
+      <ol class="orders">
+        <li><span class="step-no">1</span><span>Transfer-only <input type="number" id="marked" min="0" inputmode="numeric" aria-label="Armies in the transfer-only"> into an enemy territory, first.</span></li>
+        <li><span class="step-no">2</span><span>Transfer <input type="number" id="percent" min="0" max="100" inputmode="numeric" aria-label="Percentage to transfer back">% back, as your last order.</span></li>
+        <li><span class="step-no">3</span><span>Play the blockade card on the territory.</span></li>
+      </ol>
+      <p class="note" id="solveNote"></p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Every attack</h2>
+    <p class="small" id="tableNote"></p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th class="num">Attack</th><th class="num">Left</th><th class="num" title="Moved back by your last order">Back</th><th class="num">Stays</th><th class="num">Blockade</th><th id="lostHead">Lost</th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="card settings">
+    <summary>Game settings</summary>
+    <div class="fields">
+      <label>Offense kill rate % <input type="number" id="offense" min="1" max="100" inputmode="numeric"></label>
+      <label>Defense kill rate % <input type="number" id="defense" min="1" max="100" inputmode="numeric"></label>
+      <label>Luck modifier % <input type="number" id="luck" min="0" max="100" inputmode="numeric"></label>
+      <label>Rounding
+        <select id="rounding"><option value="straight">Straight round</option><option value="weighted">Weighted random</option></select>
+      </label>
+      <label>Blockade multiplier <input type="number" id="multiplier" min="0" max="20" step="0.1" inputmode="decimal"></label>
+      <label class="check"><input type="checkbox" id="guard"> One army stands guard</label>
+    </div>
+  </details>
+
+  <section class="card how">
+    <h2>How it works</h2>
+    <ul>
+      <li>Without multi-attack, a transfer-only into enemy land fails, and its armies can't move again that turn.</li>
+      <li>The percentage transfer back runs after their attack, so it moves fewer armies if you were hit.</li>
+      <li>The blockade card resolves at the end of the turn: what stays, times the multiplier, turns neutral.</li>
+    </ul>
+    <p class="small">More in the <a href="https://custom.wl-stats.com/strategy#sizing-a-blockade-with-a-failed-transfer">strategy guide</a>.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
