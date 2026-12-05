@@ -197,6 +197,11 @@ export function combinations(starts, listLength, players = 2) {
   return [...rows.values()].sort((a, b) => compareMasks(a.got, b.got) || a.randoms - b.randoms);
 }
 
+export function resultFor(rows, picks, starts) {
+  const got = maskOf(picks);
+  return rows.find((r) => r.got === got && r.randoms === starts - picks.length);
+}
+
 export function regionReport(rows, regionMask) {
   const players = rows.length ? rows[0].seats.length : 0;
   return Array.from({ length: players }, (_, seat) => {

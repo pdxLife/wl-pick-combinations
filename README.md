@@ -13,6 +13,9 @@ For games with manual distribution: 1v1, 2v2, 3v3 and free for all with 3 to 6 p
 every set of your picks you can end up with and from which places in the pick order, which results
 tell you your place (and so, with cyclic move order, when you move first), whether you can be shut
 out of a region of picks, and which picks you can lose together.
+Once starts are handed out, What you got takes the picks you started with, the rest counting as
+random starts, and finds that result: what it tells you and how it happens. The link keeps them as
+`got=`, such as `got=1-3-4-7`.
 
 Starts are handed out one at a time, forwards then backwards: first, second, second, first, ... in
 1v1, and 1st, 2nd, 3rd, 4th, 4th, 3rd, ... with four players. Each player gets the highest free
@@ -51,7 +54,7 @@ the game, so these must keep working:
   `picks/settings.js` has to keep reading them.
 
 Any of them can be missing: no `settings` until the player has opened the game's Settings window,
-no `p` before the first pick. The userscript never sends `n`, `m`, `t`, `r`, `k` or `z`.
+no `p` before the first pick. The userscript never sends `n`, `m`, `t`, `r`, `k`, `z` or `got`.
 
 To refresh the template list:
 
