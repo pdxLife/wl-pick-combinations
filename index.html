@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick combinations</title>
+<meta name="description" content="Every set of picks you can end up with in a 1v1 war.app game, which results tell you who picked first, and which regions you can be shut out of.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234f46e5'/><text x='16' y='22' font-family='sans-serif' font-size='16' font-weight='700' fill='white' text-anchor='middle'>1·2</text></svg>">
+</head>
+<body>
+<main>
+  <header class="page-head">
+    <h1>Pick combinations</h1>
+    <p class="lede">For 1v1 war.app games with manual distribution: every set of your picks you can end up with, which results tell you who picked first, and which regions your opponent can shut you out of.</p>
+  </header>
+
+  <section class="card">
+    <h2>Setup</h2>
+    <div class="setup">
+      <label>Starts per player
+        <select id="starts"></select>
+      </label>
+      <label>Picks in your list
+        <select id="listLength"></select>
+      </label>
+      <label>Move order
+        <select id="moveOrder">
+          <option value="cyclic">Cyclic</option>
+          <option value="random">Random</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Your picks</h2>
+      <p class="small">Name a pick to remember it, and put picks that belong together in a region (A to D) to see whether you can be shut out of it.</p>
+      <ol id="pickList" class="pick-list"></ol>
+      <div class="row-actions">
+        <button type="button" id="clearRegions" class="btn">Clear regions</button>
+        <button type="button" id="copyLink" class="btn">Copy link</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Regions</h2>
+      <div id="regions"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Every result</h2>
+      <div class="chips" id="rowFilter" role="radiogroup" aria-label="Show">
+        <button type="button" data-filter="all" class="chip on">All</button>
+        <button type="button" data-filter="tells">Tells who picked first</button>
+        <button type="button" data-filter="first">Possible picking first</button>
+        <button type="button" data-filter="second">Possible picking second</button>
+      </div>
+    </div>
+    <p class="small" id="resultSummary"></p>
+    <div class="table-wrap">
+      <table class="results">
+        <thead>
+          <tr><th>You end with</th><th title="Possible if you picked first">Picked 1st</th><th title="Possible if you picked second">Picked 2nd</th><th>What it tells you</th></tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+    <p class="small">Click a result to see one way it can happen.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Picks you can lose together</h2>
+      <div class="inline-selects">
+        <label><select id="lostSize"></select> of your</label>
+        <label>first <select id="lostTop"></select></label>
+      </div>
+    </div>
+    <div id="lost"></div>
+  </section>
+
+  <section class="card how">
+    <h2>How picking works</h2>
+    <ul>
+      <li>Both players rank their picks. A coin flip decides who picks first, and starts are handed out one at a time in the order first, second, second, first, first, second, second, first and so on.</li>
+      <li>At each turn of the order a player gets the highest pick on their list that nobody has yet. If the whole list is gone, they get a random start.</li>
+      <li>Your opponent's list can be anything, so every pick of theirs can land on any of your picks that is still free, or somewhere else. The results above are every combination that can come out.</li>
+      <li>With cyclic move order the picks count as turn 0 and the order flips every turn: if you picked first, you move first on even turns. With random move order a fresh coin flip decides each turn, so picks tell you nothing about it.</li>
+    </ul>
+    <p class="small">Rebuilt after Norman's WarLight pick combinations and 5siell's pick combinations notebook, which are no longer online. More on picks in the <a href="https://custom.wl-stats.com/strategy">strategy guide on custom.wl-stats.com</a>.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
