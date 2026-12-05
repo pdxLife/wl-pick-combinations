@@ -26,9 +26,10 @@ The settings come from [wl-stats](https://custom.wl-stats.com/templates) and are
 `picks/templates.js`, since the page makes no network requests. Templates where players don't pick, or
 that have more starts than the page handles, are left out.
 
-Its Read the settings of a game box fills in the same settings from pasted text: the settings table on
-wl-stats, `Label: value` lines such as `Territory limit: 4` or `Move order: Cycle`, the settings
-JSON from the war.app API, or a template link. `picks/settings.js` reads it. It warns when starts are
+Its Read the settings of a game box fills in the same settings from pasted text: a war.app game's
+Settings window, the settings table on wl-stats, `Label: value` lines such as `Territory limit: 4`
+or `Move order: Cycle`, the settings JSON from the war.app API, or a template link. A game's
+Settings window doesn't say how many players there are, so the game is then picked by hand. `picks/settings.js` reads it. It warns when starts are
 handed out automatically, or when the size or number of starts is more than the page handles.
 
 To refresh the template list:

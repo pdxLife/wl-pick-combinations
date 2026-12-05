@@ -408,7 +408,6 @@ function applyPastedSettings(text) {
   } else {
     if (r.size) problems.push(`this page doesn't handle ${esc(r.size)}`);
     setGame(state.game);
-    kept.push(gameName(state.game));
   }
   if (starts && starts <= maxStarts(players())) {
     state.starts = starts;
@@ -430,6 +429,7 @@ function applyPastedSettings(text) {
   const t = templateOf(state.template);
   let html = read.length ? `Read ${read.join(", ")}${t ? ` (${esc(t.name)})` : ""}.` : "";
   if (kept.length) html += ` Kept ${kept.join(", ")} as before.`;
+  if (!game && !r.size) html += ` It doesn't say how many players or teams there are, so set the game above: it is ${gameName(state.game)}.`;
   if (r.distribution !== "manual" && !t) html += ` It doesn't say that players pick, so check that they do.`;
   if (problems.length) html = `<span class="bad">${problems.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}.</span> ${html}`;
   note.innerHTML = html;

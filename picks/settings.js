@@ -47,8 +47,14 @@ function jsonFields(value, label, fields, rosters) {
 
 function textFields(text) {
   const fields = [];
-  for (const line of text.split(/\r?\n/)) {
-    const m = line.match(/^\s*([^:\t=]{2,60}?)\s*(?:[:=]|\t+)\s*(.+?)\s*$/);
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && l !== "?");
+  for (let i = 0; i < lines.length; i++) {
+    const own = lines[i].match(/^([^:\t=]{2,100}?)\s*:$/);
+    if (own) {
+      if (i + 1 < lines.length && !/:$/.test(lines[i + 1])) fields.push({ label: words(own[1]), value: lines[++i] });
+      continue;
+    }
+    const m = lines[i].match(/^([^:\t=]{2,60}?)\s*(?:[:=]|\t+)\s*(.+)$/);
     if (m) fields.push({ label: words(m[1].replace(/^["']|["']$/g, "")), value: m[2].replace(/^["']|["',]+$/g, "") });
   }
   return fields;
@@ -94,8 +100,8 @@ export function readSettings(text, templates = []) {
   let teamSize;
   for (const { label, value } of fields) {
     if (/move order/.test(label)) out.moveOrder ??= moveOrderOf(value);
-    else if (/automatic territory distribution/.test(label)) out.distribution ??= /true|yes|on/i.test(value) ? "automatic" : /false|no|off/i.test(value) ? "manual" : undefined;
-    else if (/distribution/.test(label) && !/neutral|wasteland|limit/.test(label)) out.distribution ??= distributionOf(value);
+    else if (/automatic territory distribution|automatic or manual distribution/.test(label)) out.distribution ??= /^\s*(true|yes|auto)/i.test(value) ? "automatic" : /^\s*(false|no|manual)/i.test(value) ? "manual" : undefined;
+    else if (/^(territory )?distribution$/.test(label)) out.distribution ??= distributionOf(value);
     else if (/^starts?\b|territory limit|starting territories|territories per player|starts per player|picks? per player/.test(label)) out.starts ??= firstNumber(value) || undefined;
     else if (/^(size|game size|game type|mode|format)$/.test(label)) size ??= sizeOf(value);
     else if (/^(number of )?players$|^player count$/.test(label) && /^\s*\d+\s*$/.test(value)) players ??= Number(value);
@@ -109,19 +115,20 @@ export function readSettings(text, templates = []) {
       else if (/team size/.test(label)) teamSize ??= firstNumber(value) || undefined;
     }
   }
-  if (!out.distribution && /players pick|manual(ly)? distribut|manual territory distribution/i.test(text)) out.distribution = "manual";
-  if (!out.moveOrder) {
+  const loose = !fields.length;
+  if (loose && !out.distribution && /players pick|manual(ly)? distribut|manual territory distribution/i.test(text)) out.distribution = "manual";
+  if (loose && !out.moveOrder) {
     const m = text.match(/(no[\s-]*luck\s*cycl\w*|cycl\w*|random)\s+move\s+order/i);
     if (m) out.moveOrder = moveOrderOf(m[1]);
   }
-  if (!out.starts) {
+  if (loose && !out.starts) {
     const m = text.match(/(\d+)\s+(?:starts|starting territories|territories|picks)\s+(?:per|for each|each)\s+player/i);
     if (m) out.starts = Number(m[1]);
   }
 
   if (!size && rosters.length) size = rosterSize(rosters[0]);
   if (!size && players) size = { players, teamSize: teamSize ?? 1 };
-  if (!size) size = sizeOf(text);
+  if (!size && loose) size = sizeOf(text);
   if (size) {
     out.game = gameOf(size.players, size.teamSize);
     if (!out.game) out.size = size.teamSize ? describeSize(size.players, size.teamSize) : `${size.players} players in uneven teams`;

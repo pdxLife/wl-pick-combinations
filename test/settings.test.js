@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { gameOf, readSettings } from "../picks/settings.js";
+
+const fixture = (name) => readFile(new URL(`./fixtures/${name}`, import.meta.url), "utf8");
 
 const TEMPLATES = [
   { id: 989118, name: "1v1 Atlantis", game: "1v1", starts: 4, moveOrder: "cyclic", lists: ["AWP"] },
@@ -13,8 +16,17 @@ test("reads the settings table copied from wl-stats", () => {
   assert.deepEqual(readSettings(text), { game: "1v1", starts: 4, distribution: "manual", moveOrder: "cyclic" });
 });
 
+test("reads the settings window of a war.app game", async () => {
+  const text = await fixture("game-45838507.txt");
+  assert.deepEqual(readSettings(text), { starts: 6, distribution: "manual", moveOrder: "cyclic" });
+  const hosted = `Message from host:\n?\nGood luck! 2v2 rematch next week, random move order there\n${text}`;
+  assert.deepEqual(readSettings(hosted), { starts: 6, distribution: "manual", moveOrder: "cyclic" });
+  const automatic = text.replace("Automatic or Manual distribution:\n?\nManual", "Automatic or Manual distribution:\n?\nAutomatic");
+  assert.equal(readSettings(automatic).distribution, "automatic");
+});
+
 test("reads label: value lines in any wording", () => {
-  const r = readSettings("Teams: 2 teams of 3\nTerritory limit: 5\nDistribution mode: Manual distribution\nMove order: Random");
+  const r = readSettings("Teams: 2 teams of 3\nTerritory limit: 5\nAutomatic or manual distribution: Manual\nMove order: Random");
   assert.equal(r.game, "3v3");
   assert.equal(r.starts, 5);
   assert.equal(r.distribution, "manual");
@@ -35,7 +47,8 @@ test("reads settings JSON from the war.app API", () => {
 });
 
 test("tells automatic distribution and unsupported sizes apart", () => {
-  assert.equal(readSettings("Distribution: Random warlords").distribution, "automatic");
+  assert.equal(readSettings("Distribution: Random").distribution, "automatic");
+  assert.equal(readSettings("Distribution mode: Random Warlords Distribution").distribution, undefined);
   assert.equal(readSettings('{"AutomaticTerritoryDistribution": true}').distribution, "automatic");
   const big = readSettings("Size: 4v4");
   assert.equal(big.game, undefined);

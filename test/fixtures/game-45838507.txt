@@ -1,0 +1,128 @@
+Highlighted Settings
+?
+None
+Basic
+Ranked or Practice:
+?
+Ranked
+Private messaging:
+?
+Allowed
+Teams:
+?
+Manual teams
+Open seat prerequisites:
+?
+None
+Boot / Surrender
+Game Pace:
+?
+Multi-Day Game
+Players can be directly booted if they don't take their turn after:
+?
+3 days
+Players are automatically booted after:
+?
+3 days
+Players on vacation:
+?
+Cannot be booted
+Booted players turn into AIs:
+?
+No
+Surrendered players turn into AIs:
+?
+No
+Surrenders must be accepted:
+?
+No
+AIs surrender when one human remains:
+?
+No
+Initial Territory Distribution
+Automatic or Manual distribution:
+?
+Manual
+Distribution mode:
+?
+Random Warlords Distribution
+Territory limit per player:
+?
+6
+Initial armies per player territory:
+?
+3
+Armies per neutral territory (non-distribution):
+?
+2
+Armies per neutral territory (in-distribution):
+?
+2
+Wastelands:
+?
+7
+Wasteland size:
+?
+5
+Cards
+Cards:
+?
+No Cards
+Armies
+Fog:
+?
+Light Fog
+Commanders:
+?
+Off
+One Army Must Stand Guard:
+?
+On
+Multi-attack:
+?
+Off
+Move order:
+?
+Cycle
+Base armies per turn:
+?
+4
+Extra armies for territories:
+?
+Extra army for every 2 territories
+Army cap:
+?
+Off
+Luck Modifier:
+?
+0%
+Rounding mode:
+?
+Straight round
+Offensive kill rate:
+?
+60% (standard)
+Defensive kill rate:
+?
+70% (standard)
+Can attack by percentage:
+?
+Yes
+Can transfer-only:
+?
+Yes
+Can attack-only:
+?
+Yes
+Local deployments:
+?
+No
+No-Split Mode:
+?
+No
+Overridden Bonuses:
+?
+None
+Commerce:
+?
+No
