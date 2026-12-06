@@ -67,6 +67,13 @@ To refresh the template list:
 npm run templates
 ```
 
+## Attack odds (`attack/`)
+
+The chance that an attack takes a territory, how many armies move in or are left on each side if
+it fails, and the fewest attackers that take it every time, or 99%, 90%, 75% or 50% of the time.
+It uses the blockade calculator's combat model, so the two agree on kill rates, luck and rounding.
+"Every time" means no roll can fail, not a chance that rounds to 100%.
+
 ## Blockade calculator (`blockade/`)
 
 Sizes a blockade with a failed transfer-only, which locks armies in place, and a percentage
