@@ -9,8 +9,8 @@ const $ = (id) => document.getElementById(id);
 const state = {
   template: "",
   game: "1v1",
-  starts: 4,
-  listLength: 8,
+  starts: 3,
+  listLength: 6,
   moveOrder: "cyclic",
   names: [],
   regions: [],
@@ -72,7 +72,7 @@ function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   state.game = GAMES.some((g) => g.id === h.get("g")) ? h.get("g") : "1v1";
   const starts = Number(h.get("s"));
-  state.starts = Number.isInteger(starts) && starts >= 1 && starts <= maxStarts(players()) ? starts : Math.min(4, maxStarts(players()));
+  state.starts = Number.isInteger(starts) && starts >= 1 && starts <= maxStarts(players()) ? starts : Math.min(3, maxStarts(players()));
   const n = Number(h.get("n"));
   const lengths = listLengths(state.starts, players());
   state.listLength = lengths.includes(n) ? n : lengths[lengths.length - 1];
